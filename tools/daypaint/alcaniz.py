@@ -33,6 +33,8 @@ import sys
 SRC, OUT = sys.argv[1], sys.argv[2]
 SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 5
 svg = open(SRC).read()
+# drawn only at night (the cupola's tiles, lit eave): not part of the geometry, and keeps the element indices below
+svg = re.sub(r'<g class="nightonly">.*?</g>', '', svg, flags=re.S)
 ELS = re.findall(r'<(path|rect)\b([^>]*?)/?>', svg[svg.index('</defs>'):])
 
 
