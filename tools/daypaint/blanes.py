@@ -38,6 +38,8 @@ import sys
 SRC, OUT = sys.argv[1], sys.argv[2]
 SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 2
 svg = open(SRC).read()
+# drawn only at night (the hill's lit windows, the summit's details): not part of the geometry, and keeps the indices below
+svg = re.sub(r'<g class="nightonly">.*?</g>', '', svg, flags=re.S)
 PATHS = [re.search(r'\bd="([^"]*)"', a).group(1) for a in re.findall(r'<path\b([^>]*?)/?>', svg)]
 NAMES = ['far', 'hill', 'ridgetrees', 'summit', 'hermitage', 'keep', 'sea', 'port', 'town', 'nave', 'tower', 'belfry',
          'rock', 'rockcrest', 'cracks', 'flagpole', 'flag', 'front', 'portal']
