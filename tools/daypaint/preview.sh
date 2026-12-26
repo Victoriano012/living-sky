@@ -39,6 +39,15 @@ $J java -cp "$T/cls" PaintedLight "$T/new_raw.png" "$T/light"
 magick "$T/light/1_sunny.png" \( "$T/new_raw.png" -alpha extract \) -compose CopyOpacity -composite "$T/new_sunny.png"
 magick -size 1044x530 xc:none "$T/new_sunny.png" -composite "$T/mask.png" -compose DstIn -composite "$T/layer.png"
 magick "$T/before.png" "$T/layer.png" -compose over -composite "$T/after.png"
+# the widget draws its text above the skyline: put the white text of the card back on top (near-white, unsaturated
+# pixels of the text block on the left and the place line at the top)
+magick "$T/before.png" -alpha off -fx 'min(min(r,g),b)' -colorspace gray -threshold 82% "$T/tmin.png"
+magick "$T/before.png" -alpha off -fx 'max(max(r,g),b)-min(min(r,g),b)' -colorspace gray -threshold 9% -negate "$T/tsat.png"
+magick -size 1044x530 xc:black -fill white -draw "rectangle 0,0 $(px 178),$(px 112)" -draw "rectangle 0,0 $(px 270),$(px 22)" "$T/tbox.png"
+magick "$T/tmin.png" "$T/tsat.png" -compose Multiply -composite "$T/tbox.png" -compose Multiply -composite -alpha off \
+  -morphology Dilate Diamond:1 -blur 0x0.7 "$T/tmask.png"
+magick "$T/before.png" -alpha off "$T/tmask.png" -compose CopyOpacity -composite "$T/text.png"
+magick "$T/after.png" "$T/text.png" -compose over -composite "$T/after.png"
 lab "$T/before.png" "Now" "$T/b.png"; lab "$T/after.png" "New" "$T/a.png"
 magick "$T/b.png" "$T/a.png" -background white -splice 0x6 -append "$OUT/before_after.png"
 
