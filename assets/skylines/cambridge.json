@@ -1,0 +1,190 @@
+{
+ "id": "cambridge",
+ "name": "Cambridge",
+ "country": "US",
+ "lat": 42.385,
+ "lon": -71.11,
+ "radius_km": 4.2,
+ "scale": 1.08,
+ "anchor": [272, 136],
+ "label": "Cambridge",
+ "view": "Cambridge, Massachusetts on the Charles River, composed as one calm panorama (not a single viewpoint): Boston across the basin on the left, then up the river, Harvard and MIT. Left, under the text and kept below y = 114: Boston as it looks from the Cambridge bank. In the distance the Back Bay towers at 0.07 dp per metre, in their order from the river: the old John Hancock (Berkeley Building) with its weather beacon, the blue glass slab of 200 Clarendon (the John Hancock Tower, 241 m, 17 dp), 111 Huntington Avenue under its open crown, the Prudential Tower with its dark crown and mast (228 m to the roof; the mast tip is the highest point of this zone, y = 115) and One Dalton; in front of them Back Bay's brick and brownstone rowhouses along the Esplanade with its trees, and Kenmore Square's Citgo sign on its roof (white board, red trimark, blue letters; drawn larger than the towers' scale, as the nearer thing). Then the river coming down from the Anderson Bridge and Weld Boathouse, and the John W. Weeks Footbridge side-on (94 m, three brick arches with limestone rings, balustrade and lamp posts; drawn in perspective, 0.8 dp per metre at the near end to 0.6 at the far one). Harvard, at 0.88 dp per metre: the river houses in red brick with slate roofs and chimneys along Memorial Drive, Eliot House's green-domed cupola, Lowell House's blue-domed bell tower (a block back) and Dunster House's red-domed clock tower; behind them, at 0.84 dp per metre, the white spire of Memorial Church and Memorial Hall with its banded slate roofs and tower, the tallest thing (50 dp, x = 202, in the hero zone). MIT: the Great Dome on Building 10 across Killian Court at 0.70 dp per metre (ten-column Ionic portico, attic, stepped drum, saucer dome with its oculus; 31 dp) and, right of it up to the timeline, the Stata Center (Building 32, Frank Gehry, 2004) as from its south side: two brushed-steel drums, the white shell and the yellow fin in front of the tilted, colliding steel boxes with their window boxes, and the tall orange brick tower, which runs on behind the timeline. The Stata Center really stands about 250 m behind the dome and to its right, is nine storeys high, lower than the dome, and much wider than it is tall: here it is drawn 36 dp high, above the dome's 31 dp, and pushed together to 20 dp so that its parts read at widget size. Harvard and MIT are really 3 km apart along the river and Back Bay lies downstream of both: here they are pushed together, each group at its own scale. In front: Memorial Drive's trees, the grass bank and MIT's granite river wall, the Charles with an eight and the MIT sailing dinghies (day). Right of x = 270 (Kendall Square's towers, East Campus) everything is behind the timeline. Night: warm floodlight on the Great Dome and its colonnade, Memorial Hall's tower, the Memorial Church spire and the three house towers; the Stata Center's lit windows, its steel in the night sky's grey and the floodlit shell and fin; in Boston the glowing Citgo sign, lit windows in the towers and rowhouses, the Prudential's lit crown and red beacon and the old Hancock's blue one; lamps along Memorial Drive, the Esplanade and on the footbridge with their reflections. lat/lon is the centre of the smallest circle around the city boundary (OpenStreetMap), moved a little north, not City Hall: 4.2 km is the smallest radius that covers all of Cambridge. It also takes in Somerville and the facing bank of the Charles (north Allston, Boston University, the Esplanade as far as Massachusetts Avenue), but not Copley Square, Beacon Hill or downtown Boston: Boston appears in the drawing as the view from Cambridge, it is not claimed by the radius.",
+ "landmarks": [
+  "MIT Great Dome, Building 10 (dome 33 m across, about 44 m high; ten Ionic columns, attic with the inscription)",
+  "MIT Stata Center, Building 32 (Frank Gehry, 2004: orange brick tower, tilted brushed-steel boxes and drums, white shell, yellow fin)",
+  "Memorial Hall, Harvard (tower 59 m; polychrome slate roofs, iron cresting)",
+  "Memorial Church, Harvard Yard (white spire, 52 m)",
+  "Lowell House bell tower (white belfry stages, blue dome)",
+  "Dunster House tower (red clock dials, red dome)",
+  "Eliot House cupola (green dome)",
+  "Harvard river houses along Memorial Drive (red brick, slate roofs, chimneys)",
+  "John W. Weeks Footbridge (1927, three arches)",
+  "Anderson Memorial Bridge and Weld Boathouse up the river",
+  "Boston, Back Bay: 200 Clarendon (John Hancock Tower, 241 m) and the Prudential Tower (228 m, mast), with the old John Hancock, 111 Huntington and One Dalton",
+  "Boston, Kenmore Square: the Citgo sign",
+  "Back Bay rowhouses and the Charles River Esplanade",
+  "Charles River: an eight, MIT sailing dinghies"
+ ],
+ "daylight": {
+  "painted": true,
+  "note": "cambridge_day.svg is painted in full colour (tools/daypaint/cambridge.py day, then tools/daypaint/svgpack.py): the app does not recolour it, only overcast, low sun and dusk act on it (DaylightGrade.painted). cambridge_night.svg comes from the same script (cambridge.py night), so it has the same buildings. Everything was drawn from the photos in credits. The sun is behind the camera, on the left in the afternoon, so fronts and left-hand sides are lit and right-hand sides are in shade."
+ },
+ "credits": [
+  {
+   "photo": "Great Dome, Massachusetts Institute of Technology, Aug 2019.jpg",
+   "author": "Mys 721tx",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Great_Dome,_Massachusetts_Institute_of_Technology,_Aug_2019.jpg"
+  },
+  {
+   "photo": "MIT main.JPG",
+   "author": "Luciof",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:MIT_main.JPG"
+  },
+  {
+   "photo": "MIT - panoramio.jpg",
+   "author": "joefrogger",
+   "licence": "CC BY 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:MIT_-_panoramio.jpg"
+  },
+  {
+   "photo": "Sunset Over MIT.jpg",
+   "author": "Eric Kilby",
+   "licence": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Sunset_Over_MIT.jpg"
+  },
+  {
+   "photo": "Ray and Maria Stata Center (MIT).JPG",
+   "author": "Lucy Li",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Ray_and_Maria_Stata_Center_(MIT).JPG"
+  },
+  {
+   "photo": "MIT Stata Center 2012-07-18.jpg",
+   "author": "PeterDandy",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:MIT_Stata_Center_2012-07-18.jpg"
+  },
+  {
+   "photo": "Stata MIT 32 twilite a jeh.jpg",
+   "author": "Jim.henderson",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Stata_MIT_32_twilite_a_jeh.jpg"
+  },
+  {
+   "photo": "Charlesgate & Cambridge Skyline, March 2021.jpg",
+   "author": "Fletcher",
+   "licence": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Charlesgate_%26_Cambridge_Skyline,_March_2021.jpg"
+  },
+  {
+   "photo": "Harvard University Skyline.png",
+   "author": "Marco Carrasco",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Harvard_University_Skyline.png"
+  },
+  {
+   "photo": "Harvard River Houses aerial extract.JPG",
+   "author": "Nick Allen",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Harvard_River_Houses_aerial_extract.JPG"
+  },
+  {
+   "photo": "John W. Weeks Bridge (90096p).jpg",
+   "author": "Rhododendrites",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:John_W._Weeks_Bridge_(90096p).jpg"
+  },
+  {
+   "photo": "Lowell House bell tower, Harvard University, Cambridge, Massachusetts IMG 4044.jpg",
+   "author": "Beyond My Ken",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Lowell_House_bell_tower,_Harvard_University,_Cambridge,_Massachusetts_IMG_4044.jpg"
+  },
+  {
+   "photo": "Dunster House tower.jpg",
+   "author": "Tim Sackton",
+   "licence": "CC BY-SA 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Dunster_House_tower.jpg"
+  },
+  {
+   "photo": "Eliot House cupola - Harvard University.jpg",
+   "author": "Daderot",
+   "licence": "CC0",
+   "url": "https://commons.wikimedia.org/wiki/File:Eliot_House_cupola_-_Harvard_University.jpg"
+  },
+  {
+   "photo": "Harvard uni Memorial Church.jpg",
+   "author": "Luciof",
+   "licence": "CC BY-SA 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Harvard_uni_Memorial_Church.jpg"
+  },
+  {
+   "photo": "Memorial Church, Harvard Campus, Cambridge, Massachusetts.jpg",
+   "author": "Rizka",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Memorial_Church,_Harvard_Campus,_Cambridge,_Massachusetts.jpg"
+  },
+  {
+   "photo": "Harvard University Memorial Hall far (cropped).jpg",
+   "author": "Ryan Pflaum",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Harvard_University_Memorial_Hall_far_(cropped).jpg"
+  },
+  {
+   "photo": "Memorial Hall aerial.JPG",
+   "author": "Nick Allen",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Memorial_Hall_aerial.JPG"
+  },
+  {
+   "photo": "Boston Juli 2009.JPG",
+   "author": "Metalle-w",
+   "licence": "CC BY 3.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Boston_Juli_2009.JPG"
+  },
+  {
+   "photo": "Boston Skyline from MIT July 2021.jpg",
+   "author": "TheAnonymous1065",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Boston_Skyline_from_MIT_July_2021.jpg"
+  },
+  {
+   "photo": "Boston Back Bay skyline at night (51526138311).jpg",
+   "author": "Chris Rycroft",
+   "licence": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Boston_Back_Bay_skyline_at_night_(51526138311).jpg"
+  },
+  {
+   "photo": "Boston Bay Bay East Skyline and Charles River (51710632661).jpg",
+   "author": "Tony Webster",
+   "licence": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Boston_Bay_Bay_East_Skyline_and_Charles_River_(51710632661).jpg"
+  },
+  {
+   "photo": "Boston building landmarks.JPG",
+   "author": "Reuvenk",
+   "licence": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Boston_building_landmarks.JPG"
+  },
+  {
+   "photo": "Boston Skyline with CITGO Sign (54960638536).jpg",
+   "author": "ajay_suresh",
+   "licence": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Boston_Skyline_with_CITGO_Sign_(54960638536).jpg"
+  },
+  {
+   "photo": "Boston Citgo sign (2026).jpg",
+   "author": "Caleb Spicer",
+   "licence": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Boston_Citgo_sign_(2026).jpg"
+  },
+  {
+   "photo": "Reconstructed Boston Citgo sign December 2026 1.jpg",
+   "author": "4300streetcar",
+   "licence": "CC BY 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Reconstructed_Boston_Citgo_sign_December_2026_1.jpg"
+  }
+ ]
+}
