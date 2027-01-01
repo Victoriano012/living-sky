@@ -3,29 +3,29 @@
 (cambridge_night.svg), drawn from photos of the real place. There was no hand-drawn Cambridge before, so this one
 script holds the geometry and draws both: the night skyline is the same buildings, unlit or floodlit, with the lights on.
 
-The view (cambridge.json): a composed panorama of the Charles, as one calm picture:
-  * left, under the text: Boston across the basin, small and low (the guide keeps this zone under y = 114): the Back
-    Bay towers in the distance (the old John Hancock with its beacon, the glass slab of 200 Clarendon, 111 Huntington,
-    the Prudential with its mast, One Dalton), Back Bay's brick rowhouses along the Esplanade and Kenmore Square's
-    Citgo sign; then the river coming down from the Anderson Bridge and the John W. Weeks Footbridge side-on: three
-    brick arches, limestone rings, balustrade and lamp posts
-  * Harvard: the river houses in red brick with slate roofs and chimneys along Memorial Drive, with Eliot House's
-    green-domed cupola, Lowell House's blue-domed bell tower and Dunster House's red-domed clock tower; behind them
-    the white spire of Memorial Church and the polychrome roof and tower of Memorial Hall
-  * MIT: the Great Dome on Building 10 (ten-column Ionic portico, attic, stepped drum, saucer dome with its oculus)
-    across Killian Court, and right of it the Stata Center (Building 32, Frank Gehry): two brushed-steel drums, the
+The view (cambridge.json): a composed panorama of the Charles, as one calm picture, left to right:
+  * left, under the clock (the guide keeps this side under y = 74): Boston's Copley Square. The Boston Public Library
+    (McKim Building) in front: red tile roof with its copper cresting, granite front, the row of thirteen arched
+    windows over the square ground-floor ones, three arched doors, the two seated bronzes. Behind it, in the haze, the
+    glass slab of 200 Clarendon, 111 Huntington's crown, the Prudential with its mast, and Old South Church's campanile
+  * the river and the John W. Weeks Footbridge side-on: three brick arches, limestone rings, balustrade, lamp posts
+  * MIT at the water: the Great Dome on Building 10 (ten-column Ionic portico, attic, stepped drum, saucer dome)
+  * Harvard, the hero: the river houses in red brick with slate roofs and chimneys along Memorial Drive, with Eliot
+    House's green-domed cupola, Lowell House's blue-domed bell tower and Dunster House's red-domed clock tower; behind
+    them the white spire of Memorial Church and the polychrome roof and tower of Memorial Hall
+  * far right, against the timeline: MIT's Stata Center (Building 32, Frank Gehry): two brushed-steel drums, the
     white shell, the yellow fin, the tilted steel boxes and the tall orange brick tower
   * in front: Memorial Drive's trees, the river wall, the Charles with an eight and the MIT sailing dinghies.
-Each group has one scale (dp per metre: S_H river houses, S_Y Harvard Yard, S_M the Great Dome, S_B the Back Bay
-towers, bridge 0.8 to 0.6 with distance; the Stata Center is drawn larger than the dome's scale and pushed
-together so that its parts read) and stands on the far bank at y ~ 134.4. Memorial Hall's tower is the
-tallest thing (50 dp), in the hero zone.
+The groups were first drawn at their own scale (dp per metre: S_H river houses, S_Y Harvard Yard, S_M the Great Dome)
+and are placed and enlarged as groups with at(): Harvard x 1.36 (K_H), the Great Dome x 1.20 (K_M), the Stata Center
+x 1.08 (K_S), the footbridge mapped onto BX0..BX1. All stand on the far bank at y ~ 134.4. Memorial Hall's tower is
+the tallest thing (62 dp, top at y = 72.5, x = 225), under the feels-like line (its baseline is at y = 69); nothing is drawn right of x = 270.
 
 Light. The sun is behind the camera, on the left in the afternoon, so fronts and left-hand sides are lit and
-right-hand sides and slopes are in shade. At night the Great Dome, Memorial Hall's tower, the spire and the three
-house towers are floodlit from below; the Stata Center has its lit windows and the floodlit shell and fin; in Boston
-the Citgo sign glows, the Prudential carries its lit crown and red beacon and the old Hancock its blue one; lamps
-stand along Memorial Drive, the Esplanade and on the footbridge.
+right-hand sides and slopes are in shade. At night the library, the Great Dome, Memorial Hall's tower, the spire and
+the three house towers are floodlit from below and the library's arches are lit from inside; the Stata Center has its
+lit windows and the floodlit shell and fin; the Prudential carries its lit crown and red beacon; lamps stand along
+Memorial Drive, in front of the library and on the footbridge.
 
 usage: tools/daypaint/cambridge.py day raw.svg [seed]
        tools/daypaint/svgpack.py raw.svg assets/skylines/cambridge_day.svg
@@ -41,10 +41,26 @@ MODE, OUT = sys.argv[1], sys.argv[2]
 SEED = int(sys.argv[3]) if len(sys.argv) > 3 else 7
 N = MODE == 'night'
 BOATS = True              # the eight and the sailing dinghies (day only)
-BX0, BX1 = 91.5, 157.5    # the footbridge: its near (Boston) and far (Cambridge) ends
+BX0, BX1 = 60.0, 123.5    # the footbridge: its near (Boston) and far (Cambridge) ends
+KB = (BX1 - BX0) / 66.0
 
 GY = 134.4                # the far bank: buildings stand here (the horizon is at y = 134)
-S_H, S_Y, S_M = 0.88, 0.84, 0.70   # dp per metre: river houses, Harvard Yard behind them, MIT
+S_H, S_Y, S_M = 0.88, 0.84, 0.70   # dp per metre as first drawn: river houses, Harvard Yard behind them, MIT
+# The groups were first drawn side by side at those scales. Each is now placed as a whole: scaled by K about the
+# bank, with its first-drawing x (first number) landing on the second.
+K_H, HX = 1.36, (162.0, 170.3)     # Harvard, the hero: 1.20 and 1.14 dp per metre; its top has to clear "Feels 3°"
+K_M, MX = 1.20, (235.0, 148.0)     # the Great Dome, by its centre: 0.84 dp per metre
+K_S, SX = 1.08, (270.0, 270.0)     # the Stata Center, against the timeline
+
+
+def U(x):
+    """Up the river, through the footbridge: from the first drawing's x."""
+    return BX0 + (x - 91.5) * KB
+
+
+def V(x):
+    """Along the near bank, which is shorter than it was first drawn."""
+    return -6 + (x + 6) * (BX0 + 6) / 97.5
 
 
 def rg(*key):
@@ -98,21 +114,42 @@ def flood(ytop, ybot, lo, hi):
 
 
 # ------------------------------------------------------------------ shapes
+TF = [1.0, 0.0, 0.0]      # the group being drawn: X = x * k + dx, Y = y * k + dy
+
+
+class at:
+    """with at(k, x0, x1): what is drawn inside is scaled by k about the bank, x0 landing on x1."""
+
+    def __init__(self, k, x0, x1):
+        self.tf = [k, x1 - x0 * k, GY - GY * k]
+
+    def __enter__(self):
+        self.old = TF[:]
+        TF[:] = self.tf
+
+    def __exit__(self, *a):
+        TF[:] = self.old
+
+
 def R(x0, y0, x1, y1, fill, op=None):
     if x1 - x0 <= 0.01 or y1 - y0 <= 0.01:
         return ''
+    k, dx, dy = TF
+    x0, x1, y0, y1 = x0 * k + dx, x1 * k + dx, y0 * k + dy, y1 * k + dy
     o = ' opacity="%.2f"' % op if op is not None else ''
     return '<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="%s"%s/>' % (x0, y0, x1 - x0, y1 - y0, fill, o)
 
 
 def P(pts, fill, op=None):
     o = ' opacity="%.2f"' % op if op is not None else ''
-    return '<path d="M%sZ" fill="%s"%s/>' % ('L'.join('%.2f,%.2f' % p for p in pts), fill, o)
+    k, dx, dy = TF
+    return '<path d="M%sZ" fill="%s"%s/>' % ('L'.join('%.2f,%.2f' % (x * k + dx, y * k + dy) for x, y in pts), fill, o)
 
 
 def C(cx, cy, r, fill, op=None):
     o = ' opacity="%.2f"' % op if op is not None else ''
-    return '<circle cx="%.2f" cy="%.2f" r="%.2f" fill="%s"%s/>' % (cx, cy, r, fill, o)
+    k, dx, dy = TF
+    return '<circle cx="%.2f" cy="%.2f" r="%.2f" fill="%s"%s/>' % (cx * k + dx, cy * k + dy, r * k, fill, o)
 
 
 def arc(cx, cy, rx, ry, a0, a1, n=10):
@@ -132,7 +169,7 @@ def grad(stops, y0, y1, kind='y'):
         DEFS.append('<radialGradient id="%s">%s</radialGradient>' % (i, st))
     else:
         DEFS.append('<linearGradient id="%s" gradientUnits="userSpaceOnUse" x1="0" y1="%.2f" x2="0" y2="%.2f">%s'
-                    '</linearGradient>' % (i, y0, y1, st))
+                    '</linearGradient>' % (i, y0 * TF[0] + TF[2], y1 * TF[0] + TF[2], st))
     return 'url(#%s)' % i
 
 
@@ -221,29 +258,14 @@ def far_layer(g):
         x += r.uniform(3, 7)
     pts += [(392, 132), (392, 137)]
     g.append(P(pts, col('#9eb0c3', h=0.35)))
-    pts = [(120, 137)]
-    x = 120.0
+    pts = [(U(120), 137)]
+    x = U(120)
     while x < 392:
         y = 129.6 - r.uniform(0, 1.6) - (1.6 if 150 < x < 262 else 0)
         pts += [(x, y), (x + r.uniform(2, 5), y)]
         x = pts[-1][0]
     pts += [(392, 137)]
     g.append(P(pts, col('#8ea1b4', h=0.25)))
-    # Kendall Square's towers, right of MIT (behind the timeline)
-    lr = rg('far', 'lights')
-    for x0, w, h, c in ((273, 9, 30, '#8fa4ba'), (284, 11, 40, '#a3b4c5'), (297, 8, 25, '#94a3b3'), (307, 12, 35, '#86a0bb'),
-                        (321, 9, 22, '#a9b3bd'), (332, 10, 31, '#8da2b8'), (345, 13, 18, '#a39f9b'), (361, 9, 27, '#92a6ba'),
-                        (373, 12, 21, '#9aa9b8')):
-        g.append(R(x0, GY - h, x0 + w, 136, col(c, h=0.18)))
-        g.append(R(x0 + w * 0.7, GY - h, x0 + w, 136, col(mul(c, 0.86), h=0.18)))
-        yy = GY - h + 1.6
-        while yy < 128:
-            if N:
-                for i in range(int(w / 1.6)):
-                    win(g, x0 + 0.6 + i * 1.6, yy, 0.7, 0.8, lr, 0.22)
-            else:
-                g.append(R(x0, yy, x0 + w, yy + 0.35, col(mul(c, 0.8), h=0.18)))
-            yy += 2.1
 
 
 # ------------------------------------------------------------------ the water
@@ -255,20 +277,21 @@ def water(g):
                                              134.3, 150)))
 
 
-EDGE = [(-6, 154), (22, 148.8), (38, 145.6), (54, 142.8), (70, 140.5), (82, 138.9), (BX0, 137.7), (107, 136.1), (127, 134.5)]
+EDGE = [(-6, 154), (V(22), 148.8), (V(38), 145.6), (V(54), 142.8), (V(70), 140.5), (V(82), 138.9), (BX0, 137.7), (U(107), 136.1),
+        (U(127), 134.5)]
 
 
 def banks(g):
     """The land: the near (Boston) bank wedge on the left and the Cambridge bank across the river."""
     grass, grass2 = '#7d9c4e', '#6d8c45'
     # Cambridge bank up the river (behind the footbridge), then straight across
-    g.append(P([(128, 134.0), (128, 134.5), (146, 135.3), (BX1, 135.9), (392, 135.9), (392, 133.8)], col(grass2, h=0.05)))
+    g.append(P([(U(128), 134.0), (U(128), 134.5), (U(146), 135.3), (BX1, 135.9), (392, 135.9), (392, 133.8)], col(grass2, h=0.05)))
     # the near bank: from the apex up the river down to the viewer's feet on the left
-    g.append(P([(-6, 133.9), (125, 134.1), (127, 134.5)] + EDGE[::-1], col(grass)))
+    g.append(P([(-6, 133.9), (U(125), 134.1), (U(127), 134.5)] + EDGE[::-1], col(grass)))
     if not N:   # the riverside path
         xs = (22, 38, 54, 70, 82, 90)
-        g.append(P([(x, edge_y(x) - 1.0 - (96 - x) * 0.004) for x in xs[::-1]] +
-                   [(x, edge_y(x) - 1.5 - (96 - x) * 0.012) for x in xs], '#cfc6ad'))
+        g.append(P([(V(x), edge_y(V(x)) - 1.0 - (96 - x) * 0.004) for x in xs[::-1]] +
+                   [(V(x), edge_y(V(x)) - 1.5 - (96 - x) * 0.012) for x in xs], '#cfc6ad'))
 
 
 def edge_y(x):
@@ -282,37 +305,37 @@ def edge_y(x):
 def upriver(g):
     """Up the Charles through the footbridge: the Anderson Bridge and both banks' trees, small and hazy."""
     brick = '#a8604a'
-    g.append(R(116.5, 133.05, 136.5, 134.45, col(brick, h=0.35)))
-    g.append(R(116.5, 132.85, 136.5, 133.1, col('#ddd3bf', h=0.35)))
+    g.append(R(U(116.5), 133.05, U(136.5), 134.45, col(brick, h=0.35)))
+    g.append(R(U(116.5), 132.85, U(136.5), 133.1, col('#ddd3bf', h=0.35)))
     for cx in (120.5, 126.5, 132.5):
-        g.append(P(arc(cx, 134.5, 2.2, 1.0, 0, 180, 6), col('#5d7da0', h=0.2) if not N else '#18171d'))
+        g.append(P(arc(U(cx), 134.5, 2.2 * KB, 1.0, 0, 180, 6), col('#5d7da0', h=0.2) if not N else '#18171d'))
     i = 0
     x = 95.0
     while x < 159:            # trees on both banks, growing towards the viewer
         d = abs(x - 127) / 32.0
         h = 1.6 + 6.2 * d ** 1.3
         base = 134.3 + 1.2 * d if x > 127 else 134.3 + 0.5 * d
-        tree(g, x, base, h, 2.2 + 3.4 * d, ('up', i), hz=0.32 * (1 - d) + 0.06, trunk=False)
+        tree(g, U(x), base, h, 2.2 + 3.4 * d, ('up', i), hz=0.32 * (1 - d) + 0.06, trunk=False)
         x += 1.5 + 2.6 * d
         i += 1
     # Weld Boathouse on the Cambridge bank: red tile roofs
-    g.append(R(137.5, 132.7, 145.5, 135.0, col('#b59b7a', h=0.2)))
-    g.append(P([(136.9, 132.8), (138.6, 131.3), (144.4, 131.3), (146.1, 132.8)], col('#b2583c', h=0.2)))
-    g.append(P([(140.2, 131.4), (141.5, 130.5), (142.8, 131.4)], col('#a04e36', h=0.2)))
+    g.append(R(U(137.5), 132.7, U(145.5), 135.0, col('#b59b7a', h=0.2)))
+    g.append(P([(U(136.9), 132.8), (U(138.6), 131.3), (U(144.4), 131.3), (U(146.1), 132.8)], col('#b2583c', h=0.2)))
+    g.append(P([(U(140.2), 131.4), (U(141.5), 130.5), (U(142.8), 131.4)], col('#a04e36', h=0.2)))
 
 
 # ------------------------------------------------------------------ Harvard: the Yard row (behind the river houses)
 def harvard_back(g):
     r = rg('hback')
-    pts = [(158.5, 137)]
-    x = 158.5
-    while x < 224:            # the Yard's and the Square's tree canopy and roofs
+    pts = [(162.3, 137)]
+    x = 162.3
+    while x < 218:            # the Yard's and the Square's tree canopy and roofs
         pts.append((x, GY - 12.4 - r.uniform(0, 2.6)))
         x += r.uniform(1.5, 3.2)
-    pts += [(224, 137)]
+    pts += [(218.3, 137)]
     g.append(P(pts, col('#6f8b5c', h=0.34)))
     lr = rg('hback', 'lights')
-    for x0, w, h, c in ((175.0, 5.5, 17.4, '#b9b2a4'), (214.5, 6, 16.6, '#a8644f')):
+    for x0, w, h, c in ((175.0, 5.5, 17.4, '#b9b2a4'), (196.0, 6, 16.6, '#a8644f')):
         g.append(R(x0, GY - h, x0 + w, 134, col(c, h=0.3)))
         g.append(R(x0, GY - h, x0 + w, GY - h + 0.5, col(mul(c, 1.12), h=0.3)))
         for i in range(int(w / 1.7)):
@@ -422,7 +445,7 @@ def memorial_hall(g, cx):
     for i in range(7):
         fx = cx - w * 0.46 + i * w * 0.92 / 6
         g.append(R(fx - 0.09, Y(52.2), fx + 0.09, Y(51.0), c('#3a3f47', Y(51.5), 0.6)))
-    for dx, top in ((-w * 0.44, 56.0), (0, 59.0), (w * 0.44, 56.0)):
+    for dx, top in ((-w * 0.44, 52.8), (0, 54.0), (w * 0.44, 52.8)):
         g.append(R(cx + dx - 0.11, Y(top), cx + dx + 0.11, Y(51.0), c('#3a3f47', Y(54), 0.6)))
         g.append(C(cx + dx, Y(top), 0.24, c('#c9a24a', Y(54), 0.8)))
 
@@ -604,12 +627,12 @@ def dunster_tower(g, cx):
 def river_houses(g):
     # Lowell House stands a block back: only its tower clears the roofs in front
     lowell_tower(g, 183.5)
-    house(g, 158.0, 182.0, 13.0, 17.0, 'eliot', chimneys=4)
+    house(g, 162.0, 182.0, 13.0, 17.0, 'eliot', chimneys=3)
     pediment(g, 171.0, 7.0, 13.0, 18.6, 'eliot')
     eliot_tower(g, 171.0)
     house(g, 182.0, 191.5, 11.6, 15.2, 'winthrop', hips=(0, 1), chimneys=2)
     house(g, 191.5, 204.5, 12.2, 15.8, 'leverett', chimneys=3)
-    house(g, 204.5, 219.5, 12.6, 16.2, 'dunster', chimneys=3)
+    house(g, 204.5, 218.5, 12.6, 16.2, 'dunster', chimneys=3)
     pediment(g, 212.0, 7.0, 12.6, 17.8, 'dunster')
     dunster_tower(g, 212.0)
 
@@ -773,49 +796,62 @@ def great_dome(g, cx, wings=(7.5, 0.0)):
     g.append(R(x0 - 0.35, Y(25.1), x0 + pw + 0.35, Y(24.5), c(LS['lit'], Y(24.8))))
 
 
-def mit_east(g):
-    """Right of the Stata Center, behind the timeline: Hayden Library, Walker Memorial and East Campus."""
-    lr = rg('east', 'lights')
-    for x0, x1, h, c in ((271, 286, 12.5, '#d6ccb8'), (288, 301, 14.5, '#dcd2be'), (303, 322, 12.0, '#b98a6b'),
-                         (324, 343, 13.5, '#c9c0ae'), (346, 368, 11.5, '#b4856a'), (370, 392, 15.0, '#cfc6b4')):
-        g.append(R(x0, GY - h, x1, 135.2, col(c)))
-        g.append(R(x0, GY - h, x1, GY - h + 0.5, col(mul(c, 1.08))))
-        yy = GY - h + 1.6
-        while yy < 132:
-            for i in range(int((x1 - x0) / 2.1)):
-                win(g, x0 + 0.7 + i * 2.1, yy, 0.8, 1.3, lr, 0.35)
-            yy += 2.6
+def harvard(g):
+    """Harvard, the hero: the whole group K_H times the size it was first drawn at, its left end at HX[1]."""
+    with at(K_H, *HX):
+        harvard_back(g)
+        memorial_hall(g, 202.0)
+        memorial_church(g, 192.5)
+        river_houses(g)
+        r = rg('drive')                 # Memorial Drive's old plane trees
+        x, i = 164.0, 0
+        while x < 217.5:
+            h, w, stepx = r.uniform(7.4, 10.0), r.uniform(5.4, 7.0), r.uniform(5.0, 7.0)
+            tree(g, x, 135.5, h, w, ('drive', i))
+            x += stepx
+            i += 1
+
+
+def mit(g):
+    """MIT at the water: the Great Dome across Killian Court, K_M times the size it was first drawn at."""
+    with at(K_M, *MX):
+        great_dome(g, 235.0, wings=(1.8, 1.8))
+        for i, (x, h, w) in enumerate(((217.4, 11.5, 6.2), (252.7, 11.0, 6.0))):     # the court's big oaks
+            tree(g, x, 135.0, h, w, ('court', i))
+        g.append(R(221, 134.1, 249, 135.3, col('#86a552')))                         # the lawn in front of the steps
+        r = rg('killian')
+        x, i = 224.0, 0
+        while x < 247:                                                               # young trees, kept low
+            tree(g, x, 135.5, r.uniform(2.4, 3.0), r.uniform(2.6, 3.2), ('killian', i))
+            x += r.uniform(5.0, 6.0)
+            i += 1
+
+
+def stata_group(g):
+    with at(K_S, *SX):
+        stata(g, 250.7)
+        tree(g, 251.3, 135.0, 8.5, 4.6, ('court', 9))
+        r = rg('vassar')
+        x, i = 255.0, 0
+        while x < 272:
+            tree(g, x, 135.5, r.uniform(2.6, 3.6), r.uniform(2.6, 3.4), ('vassar', i))
+            x += r.uniform(4.6, 6.0)
+            i += 1
 
 
 # ------------------------------------------------------------------ Memorial Drive and the river's edge
+DOME_X = (MX[1] + (219.6 - MX[0]) * K_M, MX[1] + (250.4 - MX[0]) * K_M)       # the portico's ends
+
+
 def riverside(g):
-    # Killian Court's big oaks left and right of the portico, then the rows along Memorial Drive
-    for i, (x, h, w) in enumerate(((217.5, 12.0, 7.0), (220.8, 10.5, 5.5), (251.6, 8.5, 4.6))):
-        tree(g, x, 135.0, h, w, ('court', i))
-    # the court's lawn and hedge in front of the steps
-    g.append(R(223, 134.1, 249.5, 135.3, col('#86a552')))
-    i = 0
-    x = 160.0
-    r = rg('drive')
-    while x < 392:
-        if x < 220:            # Harvard: old plane trees, some gaps for the houses
-            h, w, stepx = r.uniform(7.4, 10.0), r.uniform(5.4, 7.0), r.uniform(5.0, 7.0)
-        elif 223 < x < 248:    # in front of the portico: young trees, kept low
-            h, w, stepx = r.uniform(2.4, 3.0), r.uniform(2.6, 3.2), r.uniform(5.0, 6.0)
-        elif 248 <= x < 272:   # in front of the Stata Center's terrace: the same
-            h, w, stepx = r.uniform(2.6, 3.6), r.uniform(2.6, 3.4), r.uniform(4.6, 6.0)
-        else:
-            h, w, stepx = r.uniform(5.0, 7.0), r.uniform(4.0, 5.2), r.uniform(4.2, 5.6)
-        tree(g, x, 135.5, h, w, ('drive', i))
-        x += stepx
-        i += 1
-    # the grassy bank at Harvard, MIT's granite river wall
-    g.append(P([(146, 135.2), (BX1, 135.7), (220, 135.7), (220, 136.35), (BX1, 136.35), (146, 135.6)], col('#6f8f47')))
-    g.append(R(220, 135.3, 392, 136.3, col('#b9b3a6')))
-    g.append(R(220, 136.05, 392, 136.4, col('#7d7a74')))
+    # the grassy bank, MIT's granite river wall in front of the dome and on to the Stata Center
+    g.append(P([(U(146), 135.2), (BX1, 135.7), (392, 135.7), (392, 136.35), (BX1, 136.35), (U(146), 135.6)], col('#6f8f47')))
+    for x0, x1 in ((DOME_X[0] - 1.5, DOME_X[1] + 1.5), (249.0, 392)):
+        g.append(R(x0, 135.3, x1, 136.3, col('#b9b3a6')))
+        g.append(R(x0, 136.05, x1, 136.4, col('#7d7a74')))
     if N:                      # Memorial Drive's lamps and their reflections
         lr = rg('lamps')
-        x = 161.0
+        x = BX1 + 3.5
         while x < 392:
             glow(g, x, 133.7, 1.3, '#ffd9a0', 0.36, 0.5)
             g.append(R(x - 0.35, 136.6, x + 0.35, 136.6 + lr.uniform(3.5, 7), REFL[0]))
@@ -831,20 +867,21 @@ def reflections(g):
         REFL.append(grad([(0, '#ffc978', 0.5), (1, '#ffc978', 0)], 136.6, 143.5))
         # the floodlit portico and dome on the water
         for i in range(10):
-            x = 220.5 + i * 3.2
-            g.append(R(x, 136.6, x + 1.1, 136.6 + r.uniform(4, 7.5), REFL[0]))
+            x = DOME_X[0] + i * (DOME_X[1] - DOME_X[0] - 1.3) / 9
+            g.append(R(x, 136.6, x + 1.3, 136.6 + r.uniform(4, 7.5), REFL[0]))
         for _ in range(26):
-            x, y = r.uniform(150, 392), r.uniform(137.2, 146)
+            x, y = r.uniform(BX1, 392), r.uniform(137.2, 146)
             g.append(R(x, y, x + r.uniform(3, 10), y + 0.25, '#e8a970', round(r.uniform(0.12, 0.3), 2)))
         return
     # the far bank's trees and walls mirrored in the river, then sun glints
     g.append(R(BX1, 136.3, 392, 139.2, grad([(0, '#34502f', 0.55), (1, '#34502f', 0)], 136.3, 139.2)))
-    g.append(R(221, 136.4, 250, 141.5, grad([(0, '#efe6d2', 0.38), (1, '#efe6d2', 0)], 136.4, 141.5)))
-    g.append(R(263, 136.4, 272, 142.5, grad([(0, '#d9a473', 0.30), (1, '#d9a473', 0)], 136.4, 142.5)))
-    g.append(R(259, 136.4, 262, 140.5, grad([(0, '#f3d04a', 0.32), (1, '#f3d04a', 0)], 136.4, 140.5)))
+    g.append(R(DOME_X[0], 136.4, DOME_X[1], 142.0, grad([(0, '#efe6d2', 0.38), (1, '#efe6d2', 0)], 136.4, 142.0)))
+    g.append(R(HX[1] + 2, 137.0, 248, 142.5, grad([(0, '#a4523d', 0.22), (1, '#a4523d', 0)], 137.0, 142.5)))
+    g.append(R(262.4, 136.4, 272, 142.5, grad([(0, '#d9a473', 0.30), (1, '#d9a473', 0)], 136.4, 142.5)))
+    g.append(R(258.0, 136.4, 261.6, 140.5, grad([(0, '#f3d04a', 0.32), (1, '#f3d04a', 0)], 136.4, 140.5)))
     for _ in range(46):
         x, y = r.uniform(-6, 392), r.uniform(137.0, 147)
-        if (y < edge_y(x) + 0.6 and x < 127) or (BX0 - 2 < x < BX1 and y < 140.5):
+        if (y < edge_y(x) + 0.6 and x < U(127)) or (BX0 - 2 < x < BX1 and y < 140.5):
             continue
         g.append(R(x, y, x + r.uniform(2.5, 11), y + 0.26, '#eaf2f8', round(r.uniform(0.25, 0.5), 2)))
 
@@ -917,184 +954,216 @@ def weeks_bridge(g):
             g.append(C(x, y - 3.7 * sc, 0.42 * sc / 0.7, '#f1efe6'))
 
 
-# ------------------------------------------------------------------ the near left: Boston across the basin
-S_B = 0.0705              # dp per metre for the Back Bay towers: the Prudential's mast stays under the text (y >= 114)
-FONT = {'C': ('111', '100', '100', '100', '111'), 'I': ('1', '1', '1', '1', '1'), 'T': ('111', '010', '010', '010', '010'),
-        'G': ('111', '100', '101', '101', '111'), 'O': ('111', '101', '101', '101', '111')}
+# ------------------------------------------------------------------ the near left: Boston, Copley Square
+S_L = 0.82                # dp per metre: the Boston Public Library
+S_B = 0.16                # the Back Bay towers behind it
+S_O = 0.42                # Old South Church's campanile
 
 
-def citgo(g, cx):
-    """Kenmore Square's Citgo sign on its roof: the white square, the red trimark, the blue letters. Lit at night."""
-    hz = 0.05
-    lr = rg('citgo', 'lights')
-    top = 134.5 - 6.2
-    for x0, x1, t, cc in ((cx - 6.3, cx + 5.6, top, '#b9694e'), (cx + 5.6, cx + 9.5, top + 1.6, '#c9b79c')):
-        g.append(R(x0, t, x1, 134.8, col(cc, h=hz)))
-        g.append(R(x0, t - 0.25, x1, t + 0.2, col('#e6dcc8', h=hz)))
-        y = t + 0.9
-        while y < 133.4:
-            for i in range(int((x1 - x0 - 0.6) / 1.35)):
-                win(g, x0 + 0.55 + i * 1.35, y, 0.7, 0.85, lr, 0.4, hz=hz)
-            y += 1.45
-    s = 7.4
-    x0, y1 = cx - s / 2, top - 1.4
-    y0 = y1 - s
-    steel = '#4a4f57' if not N else '#101015'
-    for dx in (-2.8, -0.95, 0.95, 2.8):                    # the steel frame it stands on
-        g.append(R(cx + dx - 0.12, y1, cx + dx + 0.12, top, steel))
-    g.append(R(cx - 3.0, y1 + 0.6, cx + 3.0, y1 + 0.8, steel))
-    if N:
-        g.append(C(cx, (y0 + y1) / 2 + 0.4, 6.9, grad([(0, '#cfdcff', 0.5), (0.55, '#cfdcff', 0.2), (1, '#cfdcff', 0)], 0, 0, 'r')))
-    ch = 0.6
-    edge = '#33415c' if not N else '#3b62c8'
-    face = '#f7f7f3' if not N else '#ffffff'
-    for d, fill in ((0.0, edge), (0.22, face)):        # the board with its clipped corners
-        a, b, c0, e = x0 + d, x0 + s - d, y0 + d, y1 - d
-        g.append(P([(a + ch, c0), (b - ch, c0), (b, c0 + ch), (b, e - ch), (b - ch, e), (a + ch, e), (a, e - ch), (a, c0 + ch)], fill))
-    # the trimark: a red pyramid seen corner-on
-    ax, ay = cx, y0 + 0.85
-    by = y0 + 4.45
-    lx, rx = cx - 2.15, cx + 2.15
-    mx, my = cx + 0.35, by - 1.2
-    g.append(P([(ax, ay), (lx, by), (mx, my)], '#f0532b'))
-    g.append(P([(ax, ay), (mx, my), (rx, by)], '#c2202f'))
-    g.append(P([(lx, by), (rx, by), (mx, my)], '#f58a3c' if N else '#e8432a'))
-    # CITGO
-    cw, chh = 0.31, 0.30
-    blue = '#1b4c9c' if not N else '#2458d6'
-    x = cx - 17 * cw / 2
-    for ch_ in 'CITGO':
-        rows = FONT[ch_]
-        for j, row in enumerate(rows):
-            for i, bit in enumerate(row):
-                if bit == '1':
-                    g.append(R(x + i * cw, by + 0.5 + j * chh, x + (i + 1) * cw + 0.02, by + 0.5 + (j + 1) * chh + 0.02, blue))
-        x += (len(rows[0]) + 1) * cw
+def bpl(g, x0):
+    """The Boston Public Library's McKim Building (1895), its Copley Square front: the granite palazzo with thirteen
+    arched windows over a plain ground storey, three arched doors with their iron lanterns, the two seated bronzes,
+    the inscribed frieze, the copper cresting and the red tile roof. 68.6 m long, 21.3 m to the cornice."""
+    s, hz = S_L, 0.03
+    B = 134.6
+    Y = lambda m: B - m * s
+    W = 68.6 * s
+    x1, cx = x0 + W, x0 + W / 2
+    fl = flood(Y(22), Y(0), 0.40, 0.88)
+    c = lambda day, m, k=1.0: col(day, fl(Y(m), k), hz)
+    gran, gran_l, gran_s, gran_d = '#d5cbba', '#e6ddce', '#b9af9f', '#8f877a'
+    copper = '#6fae9c'
+    lr = rg('bpl', 'lights')
+    # the tile roof with its copper ridge and the flagpole
+    rt, ct = Y(26.4), Y(21.9)
+    g.append(P([(x0 - 0.3, ct), (x0 + 5.2, rt), (x1 - 5.2, rt), (x1 + 0.3, ct)], col('#aa6249', h=hz)))
+    g.append(P([(x1 - 5.2, rt), (x1 + 0.3, ct), (x1 - 2.4, ct)], col('#8a4e3c', h=hz)))
+    g.append(P([(x0 - 0.3, ct), (x0 + 5.2, rt), (x0 + 6.4, rt), (x0 + 2.4, ct)], col('#bb7358', h=hz)))
+    if not N:
+        for f in (0.35, 0.68):
+            y = ct + (rt - ct) * f
+            g.append(R(x0 + 5.2 * f, y, x1 - 5.2 * f, y + 0.14, '#8a4e3c', 0.5))
+    g.append(R(x0 + 5.0, rt - 0.32, x1 - 5.0, rt + 0.1, col(copper, h=hz)))
+    g.append(R(cx - 0.09, rt - 2.6, cx + 0.09, rt - 0.3, col('#5b6068', h=hz)))
+    # the wall: ground storey, main storey, frieze
+    g.append(R(x0, Y(7.4), x1, B, c(gran, 3.5)))
+    g.append(R(x0, Y(18.6), x1, Y(7.4), c(gran, 13)))
+    g.append(R(x0, Y(20.5), x1, Y(18.6), c(gran, 19.5)))
+    g.append(R(x1 - 0.55, Y(20.5), x1, B, c(gran_s, 10)))                     # the corner turning into the shade
+    if not N:
+        for m in (2.9, 4.4, 5.9):                                             # rusticated courses
+            g.append(R(x0, Y(m), x1, Y(m) + 0.12, gran_s, 0.55))
+    g.append(R(x0 - 0.2, Y(7.9), x1 + 0.2, Y(7.4), c(gran_l, 7.6)))
+    g.append(R(x0, Y(18.95), x1, Y(18.6), c(gran_l, 18.8)))
+    g.append(R(x0 + 2.6, Y(19.95), x1 - 2.6, Y(19.55), c(gran_d, 19.7), 0.5))   # the inscription
+    # cornice and copper cresting
+    g.append(R(x0 - 0.3, Y(20.55), x1 + 0.3, Y(20.25), c(gran_d, 20.4), 0.6))
+    g.append(R(x0 - 0.55, Y(21.4), x1 + 0.55, Y(20.55), c(gran_l, 21)))
+    g.append(R(x0 - 0.55, Y(21.95), x1 + 0.55, Y(21.4), col(copper, h=hz)))
+    # the arcade: thirteen arched windows with their tablets
+    m0 = 2.5 * s
+    pitch = (W - 2 * m0) / 13
+    hw = 1.58 * s
+    glass = '#3c4d66'
+    for i in range(13):
+        bx = x0 + m0 + (i + 0.5) * pitch
+        g.append(R(bx - hw - 0.3, Y(16.0), bx + hw + 0.3, Y(10.5), c(gran_l, 13)))
+        g.append(P(arc(bx, Y(16.0), hw + 0.3, hw + 0.3, 0, 180, 10), c(gran_l, 16.5)))
+        if N:
+            lit = lr.choice(WARM)
+            g.append(R(bx - hw, Y(16.0), bx + hw, Y(10.8), lit, 0.92))
+            g.append(P(arc(bx, Y(16.0), hw, hw, 0, 180, 10), lit, 0.92))
+            bar = '#7d6238'
+        else:
+            g.append(R(bx - hw, Y(16.0), bx + hw, Y(10.8), glass))
+            g.append(P(arc(bx, Y(16.0), hw, hw, 0, 180, 10), glass))
+            g.append(P(arc(bx, Y(16.0), hw, hw, 95, 180, 6) + arc(bx + 0.5, Y(16.0), hw, hw, 180, 100, 6), '#6f86a6', 0.8))
+            bar = '#93a3b6'
+        g.append(R(bx - 0.08, Y(16.0) - hw, bx + 0.08, Y(10.8), bar))
+        for m in (16.0, 13.3):
+            g.append(R(bx - hw, Y(m) - 0.07, bx + hw, Y(m) + 0.07, bar))
+        g.append(R(bx - hw, Y(10.2), bx + hw, Y(8.4), c(gran_s, 9.3), 0.6))          # the memorial tablet
+    # ground storey: square windows, and the three doors in the middle with their lanterns
+    hp = 1.45 * s
+    for i in range(13):
+        bx = x0 + m0 + (i + 0.5) * pitch
+        if i in (5, 6, 7):
+            g.append(R(bx - hp - 0.28, Y(4.9), bx + hp + 0.28, Y(1.2), c(gran_l, 3)))
+            g.append(P(arc(bx, Y(4.9), hp + 0.28, hp + 0.28, 0, 180, 10), c(gran_l, 5.5)))
+            door = lr.choice(WARM) if N else '#2c3038'
+            g.append(R(bx - hp, Y(4.9), bx + hp, Y(1.2), door, 0.95 if N else None))
+            g.append(P(arc(bx, Y(4.9), hp, hp, 0, 180, 10), door, 0.95 if N else None))
+            g.append(R(bx - 0.07, Y(4.9) - hp, bx + 0.07, Y(1.2), '#6a5a3e' if N else '#555b66'))
+        else:
+            if N:
+                win(g, bx - 0.75, Y(5.6), 1.5, 1.7, lr, 0.45)
+            else:
+                g.append(R(bx - 0.9, Y(5.8), bx + 0.9, Y(3.4), gran_l))
+                g.append(R(bx - 0.7, Y(5.6), bx + 0.7, Y(3.6), '#3a4250'))
+    for i in (4.5, 5.5, 6.5, 7.5):                                            # the iron lanterns between the doors
+        bx = x0 + m0 + (i + 0.5) * pitch
+        if N:
+            glow(g, bx, Y(4.6), 1.5, '#ffe2ad', 0.36, 0.6)
+        else:
+            g.append(R(bx - 0.08, Y(5.3), bx + 0.08, Y(3.4), '#2f3238'))
+            for dx in (-0.45, 0, 0.45):
+                g.append(C(bx + dx, Y(5.0 if dx else 5.5), 0.26, '#f3efe2'))
+    # the platform and steps, the two bronzes on their pedestals, the lamp standards
+    g.append(R(x0 - 1.8, Y(1.2), x1 + 1.8, B + 0.25, c(gran_l, 0.6)))
+    g.append(R(x0 + m0 + 4.2 * pitch, Y(0.62), x0 + m0 + 8.8 * pitch, Y(0.5), c(gran_s, 0.5), 0.7))
+    for i in (4.15, 8.85):
+        bx = x0 + m0 + i * pitch
+        g.append(R(bx - 0.85, Y(2.7), bx + 0.85, Y(0.0), c(gran_l, 1.5)))
+        g.append(R(bx + 0.35, Y(2.7), bx + 0.85, Y(0.0), c(gran_s, 1.5)))
+        bronze = col('#46564f', 0.25 if N else 0, hz)
+        g.append(P([(bx - 0.75, Y(2.7)), (bx - 0.55, Y(4.3)), (bx + 0.1, Y(4.9)), (bx + 0.6, Y(4.1)), (bx + 0.75, Y(2.7))], bronze))
+        g.append(C(bx + 0.05, Y(5.2), 0.36, bronze))
+    for bx in (x0 + 1.2, x1 - 1.2):
+        g.append(R(bx - 0.1, Y(5.4), bx + 0.1, Y(1.2), '#2f3238' if not N else '#131217'))
+        if N:
+            glow(g, bx, Y(5.8), 1.6, '#ffe2ad', 0.4, 0.55)
+        else:
+            for dx, m in ((-0.5, 5.3), (0.5, 5.3), (0, 5.9)):
+                g.append(C(bx + dx, Y(m), 0.3, '#f5f2e6'))
+
+
+def old_south(g, cx):
+    """Old South Church's campanile at the library's corner: banded puddingstone, the open belfry, the pyramid roof."""
+    hz = 0.10
+    Y = lambda m: 134.6 - m * S_O
+    k = 0.28 if N else 0
+    st, st_s, band = '#b79c78', '#98805f', '#d9c9a8'
+    w = 1.75
+    g.append(R(cx - w, Y(52), cx + w, 134.6, col(st, k, hz)))
+    g.append(R(cx + w * 0.3, Y(52), cx + w, 134.6, col(st_s, k, hz)))
+    for m in (30, 40, 52):
+        g.append(R(cx - w - 0.15, Y(m + 1.2), cx + w + 0.15, Y(m), col(band, k, hz)))
+    for dx in (-0.8, 0.8):                                                   # the belfry's paired arches
+        g.append(R(cx + dx - 0.38, Y(49.5), cx + dx + 0.38, Y(42.5), col('#4b4036', h=hz)))
+        g.append(P(arc(cx + dx, Y(49.5), 0.38, 0.38, 0, 180, 5), col('#4b4036', h=hz)))
+    g.append(R(cx - w - 0.3, Y(56), cx + w + 0.3, Y(53.2), col(band, k, hz)))
+    g.append(P([(cx - w - 0.1, Y(56)), (cx, Y(71)), (cx + w + 0.1, Y(56))], col('#8f6f5c', k, hz)))
+    g.append(P([(cx + 0.35, Y(56)), (cx, Y(71)), (cx + w + 0.1, Y(56))], col('#735746', k, hz)))
+    g.append(R(cx - 0.07, Y(75), cx + 0.07, Y(70), col('#6fae9c', k, hz)))
 
 
 def boston(g):
-    """Left, under the text: Boston as it looks across the basin. The Back Bay towers in the distance (the old John
-    Hancock with its beacon, the glass slab of 200 Clarendon, 111 Huntington's crown, the Prudential with its mast, One
-    Dalton), the brick rowhouses of Back Bay along the Esplanade, Kenmore's Citgo sign, and the Esplanade's trees."""
-    hz = 0.15
+    """Left, under the clock: Boston's Copley Square. The Boston Public Library in front; behind it Back Bay's towers
+    in the haze (the glass slab of 200 Clarendon, 111 Huntington's crown, the Prudential with its mast) and Old South
+    Church's campanile."""
+    hz = 0.24
     B = 134.6
     Y = lambda m: 134.2 - m * S_B
     lr = rg('boston', 'lights')
 
     def box(x0, x1, ytop, cc, side=0.38, p=0.24, lines=True):
         g.append(R(x0, ytop, x1, B, col(cc, h=hz)))
-        g.append(R(x1 - (x1 - x0) * side, ytop, x1, B, col(mul(cc, 0.85), h=hz)))
+        g.append(R(x1 - (x1 - x0) * side, ytop, x1, B, col(mul(cc, 0.86), h=hz)))
         if N:
-            y = ytop + 0.6
-            while y < 131.6:
-                x = x0 + 0.3
-                while x < x1 - 0.55:
-                    win(g, x, y, 0.42, 0.5, lr, p)
-                    x += 0.78
-                y += 1.0
+            y = ytop + 1.0
+            while y < 116:
+                x = x0 + 0.5
+                while x < x1 - 0.9:
+                    win(g, x, y, 0.62, 0.7, lr, p)
+                    x += 1.15
+                y += 1.5
         elif lines:
-            y = ytop + 0.75
-            while y < 132.5:
-                g.append(R(x0, y, x1, y + 0.2, col(mul(cc, 0.82), h=hz)))
-                y += 0.9
+            y = ytop + 1.2
+            while y < 118:
+                g.append(R(x0, y, x1, y + 0.28, col(mul(cc, 0.84), h=hz)))
+                y += 1.45
 
-    # Back Bay's lower towers in the haze
-    for x0, w, h, cc in ((-4, 6.5, 6.2, '#9fa6ad'), (4.5, 4.6, 8.4, '#b5ab9c'), (10.5, 5.5, 5.4, '#909ba7'), (15.8, 3.2, 7.4, '#a7a29c'),
-                         (30.6, 4.4, 7.8, '#aba59c'), (34.4, 3.6, 9.4, '#93a2b1'), (46.8, 4.2, 8.6, '#b3ab9d'), (54.0, 4.6, 6.8, '#9aa4ae'),
-                         (58.2, 4.0, 5.2, '#ada79e')):
+    # lower Back Bay blocks in the haze
+    for x0, w, h, cc in ((-6, 7.5, 16.5, '#a3a9af'), (13.5, 6.5, 25.0, '#b3aa9c'), (47.0, 5.5, 24.5, '#9ea8b2'),
+                         (57.5, 5.5, 9.0, '#b0a697'), (62.5, 6.0, 6.5, '#a65e48')):
         box(x0, x0 + w, 134.2 - h, cc)
-    # the old John Hancock (Berkeley Building): stepped limestone top and the weather beacon
-    cx = 21.2
-    box(cx - 1.5, cx + 1.5, Y(104), '#c9c2b2')
-    box(cx - 1.0, cx + 1.0, Y(121), '#d0c9ba', lines=False)
-    g.append(P([(cx - 1.0, Y(121)), (cx - 0.25, Y(137)), (cx + 0.25, Y(137)), (cx + 1.0, Y(121))], col('#b9b2a2', 0.5 if N else 0, hz)))
-    g.append(R(cx - 0.09, Y(151), cx + 0.09, Y(137), col('#8d949c', h=hz)))
-    if N:
-        glow(g, cx, Y(140), 1.1, '#6fb4ff', 0.3, 0.6)
     # 200 Clarendon (the John Hancock Tower): the narrow end with its notch, the long mirror face
-    hx, ht = 24.6, Y(241)
+    hx, ht = 3.6, Y(241)
     if N:
-        g.append(P([(hx, ht + 0.25), (hx + 1.3, ht), (hx + 1.3, B), (hx, B)], '#2a3444'))
-        g.append(P([(hx + 1.3, ht), (hx + 5.2, ht + 0.5), (hx + 5.2, B), (hx + 1.3, B)], '#1b2330'))
-        y = ht + 1.0
-        while y < 131.6:
-            x = hx + 1.55
-            while x < hx + 4.9:
-                win(g, x, y, 0.42, 0.42, lr, 0.32)
-                x += 0.62
-            y += 0.82
+        g.append(P([(hx, ht + 0.6), (hx + 2.4, ht), (hx + 2.4, B), (hx, B)], '#2a3444'))
+        g.append(P([(hx + 2.4, ht), (hx + 9.4, ht + 1.1), (hx + 9.4, B), (hx + 2.4, B)], '#1b2330'))
+        y = ht + 2.2
+        while y < 116:
+            x = hx + 2.9
+            while x < hx + 8.8:
+                win(g, x, y, 0.62, 0.62, lr, 0.3)
+                x += 0.98
+            y += 1.3
     else:
-        g.append(P([(hx, ht + 0.25), (hx + 1.3, ht), (hx + 1.3, B), (hx, B)], '#c2dbf0'))
-        g.append(R(hx + 0.55, ht + 0.25, hx + 0.78, B, '#6f9bcb'))
-        g.append(P([(hx + 1.3, ht), (hx + 5.2, ht + 0.5), (hx + 5.2, B), (hx + 1.3, B)],
-                   grad([(0, '#3b6fb0'), (0.65, '#6f9bcb'), (1, '#9bbad8')], ht, B)))
-        for y, hh, o in ((ht + 3.0, 1.0, 0.30), (ht + 6.6, 0.6, 0.22), (ht + 10.5, 1.3, 0.18)):   # clouds in the glass
-            g.append(R(hx + 1.3, y, hx + 5.2, y + hh, '#e4eef7', o))
+        g.append(P([(hx, ht + 0.6), (hx + 2.4, ht), (hx + 2.4, B), (hx, B)], '#c6ddf0'))
+        g.append(R(hx + 1.0, ht + 0.45, hx + 1.4, B, '#7aa4cf'))
+        g.append(P([(hx + 2.4, ht), (hx + 9.4, ht + 1.1), (hx + 9.4, B), (hx + 2.4, B)],
+                   grad([(0, '#4a7dba'), (0.65, '#7ba5d1'), (1, '#a3c0dc')], ht, B)))
+        for y, hh, o in ((ht + 6.5, 2.2, 0.28), (ht + 14.0, 1.2, 0.20)):      # clouds in the glass
+            g.append(R(hx + 2.4, y, hx + 9.4, y + hh, '#e4eef7', o))
     # 111 Huntington Avenue: the glass tower under its open crown
-    cx = 39.8
-    box(cx - 1.4, cx + 1.4, Y(150), '#8ea6bd', lines=False)
-    g.append(P(arc(cx, Y(150), 1.4, 19 * S_B, 0, 180, 10), col('#d5dde5', 0.9 if N else 0, hz)))
-    g.append(P(arc(cx, Y(150), 0.95, 13 * S_B, 0, 180, 8), col('#8ea6bd', 0.35 if N else 0, hz)))
+    cx = 27.2
+    box(cx - 3.1, cx + 3.1, Y(150), '#8ea6bd', lines=False)
+    g.append(P(arc(cx, Y(150), 3.1, 19 * S_B, 0, 180, 12), col('#d5dde5', 0.9 if N else 0, hz)))
+    g.append(P(arc(cx, Y(150), 2.2, 13 * S_B, 0, 180, 10), col('#8ea6bd', 0.35 if N else 0, hz)))
     # the Prudential Tower: grey grid, the dark crown, the mast
-    px, pt = 42.7, Y(228)
-    box(px, px + 3.8, pt, '#b7b3a8', side=0.42, p=0.3)
-    g.append(R(px - 0.15, pt, px + 3.95, pt + 1.35, col('#5d6168', h=hz)))
-    g.append(R(px - 0.15, pt, px + 3.95, pt + 0.3, col('#e2dfd5', 0.9 if N else 0, hz)))
-    g.append(R(px - 0.15, pt + 0.85, px + 3.95, pt + 1.1, '#ffdf9e' if N else col('#d8d4c8', h=hz)))
-    g.append(R(px + 1.2, pt - 0.6, px + 2.6, pt, col('#8e8d88', h=hz)))
-    g.append(R(px + 1.79, 115.0, px + 2.01, pt - 0.6, col('#7a7f86', h=hz)))
+    px, pt = 36.6, Y(228)
+    box(px, px + 8.6, pt, '#b5b1a6', side=0.42, p=0.3)
+    g.append(R(px - 0.3, pt, px + 8.9, pt + 3.0, col('#5d6168', h=hz)))
+    g.append(R(px - 0.3, pt, px + 8.9, pt + 0.6, col('#e2dfd5', 0.9 if N else 0, hz)))
+    g.append(R(px - 0.3, pt + 1.9, px + 8.9, pt + 2.45, '#ffdf9e' if N else col('#d8d4c8', h=hz)))
+    g.append(R(px + 2.8, pt - 1.3, px + 5.8, pt, col('#8e8d88', h=hz)))
+    g.append(R(px + 4.1, Y(276), px + 4.5, pt - 1.3, col('#7a7f86', h=hz)))
     if N:
-        glow(g, px + 1.9, 115.35, 0.95, '#ff5a46', 0.26, 0.55)
+        glow(g, px + 4.3, Y(276) + 0.3, 1.6, '#ff5a46', 0.36, 0.55)
     else:
-        g.append(R(px + 1.79, 115.0, px + 2.01, 115.6, '#c8452f'))
-    # One Dalton: slender, with rounded shoulders
-    dx, dt = 51.3, Y(226)
-    g.append(P([(dx, B), (dx, dt + 0.7), (dx + 0.5, dt), (dx + 1.8, dt), (dx + 2.3, dt + 0.7), (dx + 2.3, B)], col('#7f9ab5', h=hz)))
-    g.append(P([(dx, B), (dx, dt + 0.7), (dx + 0.5, dt), (dx + 0.8, dt), (dx + 0.8, B)], col('#a9c2da', h=hz)))
+        g.append(R(px + 4.1, Y(276), px + 4.5, Y(276) + 1.3, '#c8452f'))
+    old_south(g, 56.2)
+    bpl(g, 2.0)
+
+
+def boston_near(g):
+    """Copley Square's trees on the near bank, low enough to leave the library's front clear; lamps at night."""
+    for i, (x, h, w) in enumerate(((54.5, 3.8, 3.6), (40, 6.5, 5.6), (24, 9.5, 7.6), (7, 12.5, 9.8), (-6, 14.5, 11.5))):
+        tree(g, x, edge_y(x) - 1.7, h, w, ('near', i))
     if N:
-        y = dt + 1.2
-        while y < 131.6:
-            for i in range(2):
-                win(g, dx + 0.45 + i * 0.85, y, 0.42, 0.45, lr, 0.3)
-            y += 0.9
-    # Back Bay's rowhouses along the river: brick and brownstone, bow fronts, flat cornices, chimneys
-    r = rg('rowhouses')
-    hz2 = 0.10
-    x = -5.0
-    while x < 91:
-        if 62.4 < x < 80.6:
-            x = 80.6                    # Kenmore: the Citgo sign's block stands here
-        w = r.uniform(2.7, 4.1)
-        h = r.uniform(5.2, 6.9) if x < 62 else r.uniform(3.4, 4.8)
-        cc = r.choice(['#a85d47', '#94503f', '#b36b52', '#8b6858', '#c2a687', '#9c5a48', '#b0735a'])
-        t = 134.5 - h
-        if r.random() < 0.5:
-            g.append(R(x + w * 0.55, t - 0.9, x + w * 0.55 + 0.55, t, col(mul(cc, 0.8), h=hz2)))      # chimney
-        g.append(R(x, t, x + w, 134.8, col(cc, h=hz2)))
-        bow = x + (0.25 if r.random() < 0.5 else w * 0.5)
-        g.append(R(bow, t + 0.35, bow + w * 0.42, 134.8, col(mul(cc, 1.1), h=hz2)))
-        g.append(R(x, t - 0.12, x + w, t + 0.28, col('#e2d8c6' if r.random() < 0.6 else mul(cc, 0.7), h=hz2)))
-        g.append(R(x + w - 0.16, t + 0.28, x + w, 134.8, col(mul(cc, 0.78), h=hz2)))
-        n = 3 if w > 3.3 else 2
-        y = t + 0.95
-        while y < 133.6:
-            for i in range(n):
-                win(g, x + 0.5 + i * (w - 1.0 - 0.5) / (n - 1), y, 0.5, 0.78, lr, 0.36, hz=hz2)
-            y += 1.42
-        x += w
-    citgo(g, 69.5)
-    # the Esplanade: a low line of trees along the far shore, then the big ones on the near bank
-    x, i = -5.0, 0
-    while x < 91:
-        tree(g, x, 135.0, r.uniform(1.8, 2.7), r.uniform(2.4, 3.3), ('espl', i), hz=0.14, trunk=False)
-        x += r.uniform(2.6, 4.6)
-        i += 1
-    for i, (x, h, w) in enumerate(((84, 6.5, 5.5), (76, 7.5, 6.0), (60, 9.0, 7.0), (46, 10.0, 7.6), (32, 11.5, 8.6),
-                                   (14, 14.0, 10.5), (-3, 16.5, 12.5))):
-        tree(g, x, edge_y(x) - 1.7 - (96 - x) * 0.012, h, w, ('near', i))
-    if N:
-        for x in (80, 69, 56, 41, 25):
-            glow(g, x, edge_y(x) - 3.4, 1.3, '#ffd9a0', 0.34, 0.45)
+        for x in (50, 38, 26, 13):
+            glow(g, x, edge_y(x) - 3.2, 1.3, '#ffd9a0', 0.34, 0.45)
 
 
 # ------------------------------------------------------------------ on the river
@@ -1102,7 +1171,7 @@ def boats(g):
     if N or not BOATS:
         return
     # an eight off the river houses
-    bx, by = 178.0, 141.3
+    bx, by = 196.0, 141.6
     g.append(P([(bx - 0.6, by), (bx + 11.6, by), (bx + 12.4, by + 0.14), (bx + 11.6, by + 0.3), (bx - 0.6, by + 0.3),
                 (bx - 1.3, by + 0.14)], '#f2ecdc'))
     for i in range(8):
@@ -1112,7 +1181,7 @@ def boats(g):
         g.append(P([(rx, by - 0.3), (rx - 1.5, by + 0.95), (rx - 1.38, by + 1.05), (rx + 0.1, by - 0.2)], '#f5f0e2', 0.9))
     g.append(R(bx - 1.0, by + 0.55, bx + 12.0, by + 0.75, '#eaf2f8', 0.4))
     # MIT's sailing dinghies out on the basin
-    for x, y, h in ((229.5, 140.0, 3.0), (241.0, 143.6, 4.0), (249.0, 139.4, 2.7), (258.5, 141.8, 3.5), (265.0, 139.6, 2.8)):
+    for x, y, h in ((133.0, 140.2, 3.2), (142.5, 143.8, 4.2), (152.0, 139.6, 2.9), (162.0, 142.0, 3.7), (257.0, 140.2, 3.0)):
         g.append(P([(x - h * 0.34, y), (x + h * 0.36, y), (x + h * 0.27, y + h * 0.1), (x - h * 0.27, y + h * 0.1)], '#f4f4f0'))
         g.append(R(x - 0.06, y - h, x + 0.06, y, '#6a6f76'))
         g.append(P([(x + 0.08, y - h * 0.97), (x + h * 0.36, y - h * 0.12), (x + 0.08, y - h * 0.12)], '#ffffff'))
@@ -1125,25 +1194,22 @@ def build():
     far_layer(g)
     water(g)
     banks(g)
-    harvard_back(g)
     upriver(g)
-    memorial_hall(g, 202.0)
-    memorial_church(g, 192.5)
-    river_houses(g)
-    stata(g, 250.7)
-    great_dome(g, 235.0)
-    mit_east(g)
+    boston(g)
+    mit(g)
+    harvard(g)
+    stata_group(g)
     reflections(g)
     riverside(g)
     weeks_bridge(g)
-    boston(g)
+    boston_near(g)
     boats(g)
-    what = ('night: the same view, floodlit landmarks, lit windows, the Citgo sign, lamps on Memorial Drive and the footbridge'
+    what = ('night: the same view, floodlit landmarks, lit windows, lamps on Memorial Drive and the footbridge'
             if N else 'day, painted')
     out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 379.4 192.4" width="379.4" height="192.4">',
-           '<!-- Cambridge, Massachusetts (%s): Boston across the basin (Back Bay towers, Citgo sign), the Weeks '
-           'Footbridge, Harvard (Eliot, Lowell and Dunster towers, Memorial Church, Memorial Hall) and MIT (Great Dome, '
-           'Stata Center). Generated by tools/daypaint/cambridge.py -->' % what,
+           '<!-- Cambridge, Massachusetts (%s): the Boston Public Library and Back Bay towers, the Weeks Footbridge, '
+           'MIT (Great Dome), Harvard (Eliot, Lowell and Dunster towers, Memorial Church, Memorial Hall) and the '
+           'Stata Center. Generated by tools/daypaint/cambridge.py -->' % what,
            '<defs>%s</defs>' % ''.join(DEFS)]
     out += [e for e in g if e]
     out.append('</svg>')

@@ -5,10 +5,8 @@
  "lat": 42.385,
  "lon": -71.11,
  "radius_km": 4.2,
- "scale": 1.08,
- "anchor": [272, 136],
  "label": "Cambridge",
- "view": "Cambridge, Massachusetts on the Charles River, composed as one calm panorama (not a single viewpoint): Boston across the basin on the left, then up the river, Harvard and MIT. Left, under the text and kept below y = 114: Boston as it looks from the Cambridge bank. In the distance the Back Bay towers at 0.07 dp per metre, in their order from the river: the old John Hancock (Berkeley Building) with its weather beacon, the blue glass slab of 200 Clarendon (the John Hancock Tower, 241 m, 17 dp), 111 Huntington Avenue under its open crown, the Prudential Tower with its dark crown and mast (228 m to the roof; the mast tip is the highest point of this zone, y = 115) and One Dalton; in front of them Back Bay's brick and brownstone rowhouses along the Esplanade with its trees, and Kenmore Square's Citgo sign on its roof (white board, red trimark, blue letters; drawn larger than the towers' scale, as the nearer thing). Then the river coming down from the Anderson Bridge and Weld Boathouse, and the John W. Weeks Footbridge side-on (94 m, three brick arches with limestone rings, balustrade and lamp posts; drawn in perspective, 0.8 dp per metre at the near end to 0.6 at the far one). Harvard, at 0.88 dp per metre: the river houses in red brick with slate roofs and chimneys along Memorial Drive, Eliot House's green-domed cupola, Lowell House's blue-domed bell tower (a block back) and Dunster House's red-domed clock tower; behind them, at 0.84 dp per metre, the white spire of Memorial Church and Memorial Hall with its banded slate roofs and tower, the tallest thing (50 dp, x = 202, in the hero zone). MIT: the Great Dome on Building 10 across Killian Court at 0.70 dp per metre (ten-column Ionic portico, attic, stepped drum, saucer dome with its oculus; 31 dp) and, right of it up to the timeline, the Stata Center (Building 32, Frank Gehry, 2004) as from its south side: two brushed-steel drums, the white shell and the yellow fin in front of the tilted, colliding steel boxes with their window boxes, and the tall orange brick tower, which runs on behind the timeline. The Stata Center really stands about 250 m behind the dome and to its right, is nine storeys high, lower than the dome, and much wider than it is tall: here it is drawn 36 dp high, above the dome's 31 dp, and pushed together to 20 dp so that its parts read at widget size. Harvard and MIT are really 3 km apart along the river and Back Bay lies downstream of both: here they are pushed together, each group at its own scale. In front: Memorial Drive's trees, the grass bank and MIT's granite river wall, the Charles with an eight and the MIT sailing dinghies (day). Right of x = 270 (Kendall Square's towers, East Campus) everything is behind the timeline. Night: warm floodlight on the Great Dome and its colonnade, Memorial Hall's tower, the Memorial Church spire and the three house towers; the Stata Center's lit windows, its steel in the night sky's grey and the floodlit shell and fin; in Boston the glowing Citgo sign, lit windows in the towers and rowhouses, the Prudential's lit crown and red beacon and the old Hancock's blue one; lamps along Memorial Drive, the Esplanade and on the footbridge with their reflections. lat/lon is the centre of the smallest circle around the city boundary (OpenStreetMap), moved a little north, not City Hall: 4.2 km is the smallest radius that covers all of Cambridge. It also takes in Somerville and the facing bank of the Charles (north Allston, Boston University, the Esplanade as far as Massachusetts Avenue), but not Copley Square, Beacon Hill or downtown Boston: Boston appears in the drawing as the view from Cambridge, it is not claimed by the radius.",
+ "view": "Cambridge, Massachusetts on the Charles River, composed as one calm panorama (not a single viewpoint), left to right: Boston, the footbridge, MIT at the water, Harvard, the Stata Center. Left, under the clock and kept below y = 74: Boston's Copley Square. The Boston Public Library (McKim Building, 1895) in front, at 0.82 dp per metre (56 dp wide): red tile roof with its copper cresting, granite front with the inscription band, the row of thirteen arched windows over the square ground-floor ones, three arched doors with their lanterns, the platform and the two seated bronzes. Behind it, in the haze at 0.16 dp per metre, the blue glass slab of 200 Clarendon (John Hancock Tower, 241 m), 111 Huntington Avenue's open crown and the Prudential Tower with its dark crown and mast (the mast tip is the highest point of this side, y = 90); at the library's right shoulder Old South Church's campanile. Then the John W. Weeks Footbridge side-on (three brick arches with limestone rings, balustrade and lamp posts; 63 dp, drawn in perspective). MIT, right at the water: the Great Dome on Building 10 at 0.84 dp per metre (ten-column Ionic portico, attic, stepped drum, saucer dome; 37 dp). Harvard, the hero, at 1.20 dp per metre for the river houses and 1.14 for the Yard: the river houses in red brick with slate roofs and chimneys along Memorial Drive, Eliot House's green-domed cupola, Lowell House's blue-domed bell tower (a block back) and Dunster House's red-domed clock tower; behind them the white spire of Memorial Church and Memorial Hall with its banded slate roofs and tower, the tallest thing (62 dp, top at y = 72, x = 224, in the landmark zone and clear of the feels-like line written above it). Far right, against the timeline: MIT's Stata Center (Building 32, Frank Gehry, 2004) as from its south side: two brushed-steel drums, the white shell and the yellow fin in front of the tilted steel boxes, and the tall orange brick tower (39 dp; really lower than the dome and much wider than tall, here pushed together so that its parts read). Nothing is drawn right of x = 270. The order is not the real one: Harvard and MIT are 3 km apart along the river, the Stata Center stands behind the Great Dome, and Copley Square is 1 km inland on the Boston side, not on the bank; here each group has its own scale and they are set side by side. In front: Memorial Drive's trees, the grass bank and the granite river wall, the Charles with an eight and the MIT sailing dinghies (day). Night: warm floodlight on the library, the Great Dome and its colonnade, Memorial Hall's tower, the Memorial Church spire and the three house towers; the library's arches lit from inside; the Stata Center's lit windows and floodlit shell and fin; lit windows in the towers, the Prudential's lit crown and red beacon; lamps along Memorial Drive, in front of the library and on the footbridge with their reflections. lat/lon is the centre of the smallest circle around the city boundary (OpenStreetMap), moved a little north, not City Hall: 4.2 km is the smallest radius that covers all of Cambridge. It also takes in Somerville and the facing bank of the Charles, but not Copley Square, Beacon Hill or downtown Boston: Boston appears in the drawing as Cambridge's neighbour, it is not claimed by the radius.",
  "landmarks": [
   "MIT Great Dome, Building 10 (dome 33 m across, about 44 m high; ten Ionic columns, attic with the inscription)",
   "MIT Stata Center, Building 32 (Frank Gehry, 2004: orange brick tower, tilted brushed-steel boxes and drums, white shell, yellow fin)",
@@ -19,10 +17,9 @@
   "Eliot House cupola (green dome)",
   "Harvard river houses along Memorial Drive (red brick, slate roofs, chimneys)",
   "John W. Weeks Footbridge (1927, three arches)",
-  "Anderson Memorial Bridge and Weld Boathouse up the river",
-  "Boston, Back Bay: 200 Clarendon (John Hancock Tower, 241 m) and the Prudential Tower (228 m, mast), with the old John Hancock, 111 Huntington and One Dalton",
-  "Boston, Kenmore Square: the Citgo sign",
-  "Back Bay rowhouses and the Charles River Esplanade",
+  "Boston Public Library, McKim Building, Copley Square (1895; red tile roof, thirteen arched windows, three arched doors)",
+  "Boston, Back Bay, behind the library: 200 Clarendon (John Hancock Tower, 241 m), 111 Huntington Avenue, the Prudential Tower (228 m, mast)",
+  "Old South Church campanile, Copley Square",
   "Charles River: an eight, MIT sailing dinghies"
  ],
  "daylight": {
@@ -169,22 +166,22 @@
    "url": "https://commons.wikimedia.org/wiki/File:Boston_building_landmarks.JPG"
   },
   {
-   "photo": "Boston Skyline with CITGO Sign (54960638536).jpg",
-   "author": "ajay_suresh",
-   "licence": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Boston_Skyline_with_CITGO_Sign_(54960638536).jpg"
+   "photo": "Boston Public Library, McKim Building (2019).jpg",
+   "author": "Lëa-Kim Châteauneuf",
+   "licence": "CC BY-SA 4.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Boston_Public_Library,_McKim_Building_(2019).jpg"
   },
   {
-   "photo": "Boston Citgo sign (2026).jpg",
-   "author": "Caleb Spicer",
-   "licence": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Boston_Citgo_sign_(2026).jpg"
+   "photo": "Copley Square, Boston MA (50986788232).jpg",
+   "author": "Eric Friedebach",
+   "licence": "CC BY 2.0",
+   "url": "https://commons.wikimedia.org/wiki/File:Copley_Square,_Boston_MA_(50986788232).jpg"
   },
   {
-   "photo": "Reconstructed Boston Citgo sign December 2026 1.jpg",
-   "author": "4300streetcar",
+   "photo": "Renaissance Revival - Boston, MA - Boston Public Library (1).jpg",
+   "author": "Bmzuckerman",
    "licence": "CC BY 4.0",
-   "url": "https://commons.wikimedia.org/wiki/File:Reconstructed_Boston_Citgo_sign_December_2026_1.jpg"
+   "url": "https://commons.wikimedia.org/wiki/File:Renaissance_Revival_-_Boston,_MA_-_Boston_Public_Library_(1).jpg"
   }
  ]
 }
