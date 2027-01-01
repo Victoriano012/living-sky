@@ -160,29 +160,6 @@ final class Updater {
         });
     }
 
-    /** The day strip's page changed (the launcher's swipe): only the strip is redrawn on the last card; full update if nothing is in memory. */
-    static void runStrip(Context c, Runnable done) {
-        Context app = c.getApplicationContext();
-        COL_EXEC.execute(() -> {
-            try {
-                synchronized (RENDER) {
-                    Renderer.Input in = lastIn;
-                    Renderer.Out o = last;
-                    if (in == null || o == null) { EXEC.execute(() -> run(app, "days", FETCH_NEVER)); return; }
-                    long t0 = System.currentTimeMillis();
-                    in.page = new Prefs(app).daysPage();
-                    o.card = Renderer.finish(app, in, o.geo, o.base);
-                    WidgetUpdater.pushColumn(app, o, false);
-                    Log.i(Locator.TAG, "days page " + in.page + " pushed in " + (System.currentTimeMillis() - t0) + " ms");
-                }
-            } catch (Throwable t) {
-                Log.e(Locator.TAG, "days page failed", t);
-            } finally {
-                if (done != null) done.run();
-            }
-        });
-    }
-
     static boolean weatherStale(Context c) {
         Wx w = WeatherClient.cached(c);
         return w == null || System.currentTimeMillis() - w.fetchedAtMs > STALE_MS;
@@ -344,7 +321,6 @@ final class Updater {
                 in.tz = TimeZone.getTimeZone(wx.tz);
                 float k = c.getResources().getDisplayMetrics().density;
                 in.colValues = prefs.colValues();
-                in.page = prefs.daysPage();
                 in.alarmAt = nextAlarm(c, prefs, in.now, in.tz);
                 if (!in.colValues) prefs.edit().putBoolean("colValues", false).apply(); // expired: back to bars
                 Renderer.Out o;

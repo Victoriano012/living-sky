@@ -145,6 +145,13 @@ final class WidgetUpdater {
         rv.setImageViewBitmap(R.id.bg, o.card);
         rv.setOnClickPendingIntent(R.id.bg, refreshIntent(c));
 
+        // the day strip's pages side by side, over the card's bottom left: a launcher can slide it, others show the first page
+        rv.setViewLayoutWidth(R.id.strip, o.strip.getWidth(), PX);
+        rv.setViewLayoutHeight(R.id.strip, o.strip.getHeight(), PX);
+        rv.setViewLayoutMargin(R.id.strip, RemoteViews.MARGIN_TOP, Math.round(Renderer.STRIP_TOP * k), PX);
+        o.strip.setDensity(dm.densityDpi);
+        rv.setImageViewBitmap(R.id.strip, o.strip);
+
         // clock: a bitmap in Inter ExtraLight, repainted every minute (exact alarm) by a partial update; the TextClocks
         // (system font, launchers ignore app fonts) are the fallback when exact alarms are not allowed
         boolean bitmapClock = Clock.enabled(c);

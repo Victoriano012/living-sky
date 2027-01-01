@@ -64,7 +64,6 @@ final class Prefs {
     /** Debug: the card text's shadow style ("" default halo, "old" previous look, "mask" for measurements). */
     String textFx() { return sp.getString("textFx", ""); }
     /** The day strip's page, set by the launcher: days [5 * page, 5 * page + 5). */
-    int daysPage() { return sp.getInt("daysPage", 0); }
     /** Debug: the day strip ("" today + 4 days, "old" the previous next 4 days). */
     String strip() { return sp.getString("strip", ""); }
     /** Debug: the previous today mark in the strip (the bold name), for before/after renders. */

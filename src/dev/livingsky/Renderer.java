@@ -64,7 +64,8 @@ final class Renderer {
     static final float FADE_H = COL_MY + 4, LEGEND_H = COL_MY + 8 + PXH - 10;
     // the scene (sky, skyline, near bank, weather) is painted RISE dp taller than the card and shown from RISE down:
     // the skyline and the bank stand that much higher, over a taller day strip
-    static final float RISE = 8, STRIP_Y = 151;
+    static final float RISE = 8, STRIP_Y = 151, STRIP_TOP = STRIP_Y - 14;   // STRIP_TOP: today's tint
+    static final int PAGES = 3;   // the day strip's pages of 5 days
     static final float CLOCK_TOP = 15;   // the clock's line box (54 dp): its digits start 7.4 dp lower
     static final String MINUS = "−";
     static final String FEAT = "tnum, cv11", FEAT_STRIP = "cv11";
@@ -123,7 +124,6 @@ final class Renderer {
         boolean noData;        // no forecast at all yet: placeholders
         boolean day;           // daylight look (proposal B) for the text shadows
         boolean colValues;     // timeline column in values mode (after a tap)
-        int page;              // the day strip shows days [5 * page, 5 * page + 5), today = day 0
         double alarmAt = Double.NaN; // next alarm (hours since epoch), NaN if none
         double el;             // sun elevation now (condition words after sunset)
         TimeZone tz;
@@ -148,7 +148,7 @@ final class Renderer {
     static final class Out {
         Geo geo;
         Bitmap card, column;
-        Bitmap base;         // the card before its day strip and rounded clip: a page change redraws only those
+        Bitmap strip;        // the day strip's pages side by side, its own view: a launcher can slide it
         int[] rowEdges;      // px, ascending, first 0, last column height
         long[] rowIds;
         boolean night;
@@ -243,7 +243,7 @@ final class Renderer {
         o.day = in.day;
         o.el = sp.el;
         if (!in.mock && !WeatherFx.oldClouds && sp.state == WxState.SHOWERS) sp.cover = Math.max(sp.cover, 0.84); // grey wet sky
-        o.base = card(ctx, in, g, sp);
+        Bitmap base = card(ctx, in, g, sp);
         // twilight: the day and night looks (sky, skyline, lights, stars) cross-fade between sun -2 and -6 deg,
         // so dusk and dawn have no step where the night look used to switch on at -4
         double nightness = Noise.sm(-2, -6, sp.el);
@@ -254,10 +254,11 @@ final class Renderer {
             Bitmap other = card(ctx, in, g, sp2);
             Paint bp = new Paint(Paint.FILTER_BITMAP_FLAG);
             bp.setAlpha((int) Math.round(255 * (sp.night ? 1 - nightness : nightness)));
-            new Canvas(o.base).drawBitmap(other, 0, 0, bp);
+            new Canvas(base).drawBitmap(other, 0, 0, bp);
             other.recycle();
         }
-        o.card = finish(ctx, in, g, o.base);
+        o.card = finish(ctx, in, g, base);
+        o.strip = strips(ctx, in, g);
         column(ctx, in, g, o);
         return o;
     }
@@ -320,12 +321,10 @@ final class Renderer {
         return bm;
     }
 
-    /** The card from its base: the day strip (in.page), then the rounded card (26 dp) + inset hairline, up to the timeline panel. */
-    static Bitmap finish(Context ctx, Input in, Geo g, Bitmap base) {
+    /** The card from its base: the rounded card (26 dp) + inset hairline, up to the timeline panel. */
+    static Bitmap finish(Context ctx, Input in, Geo g, Bitmap bm) {
         float k = g.k;
         int W = g.cardW;
-        Bitmap bm = base.copy(Bitmap.Config.ARGB_8888, true);
-        strip(ctx, new Canvas(bm), in, g);
         Bitmap out = Bitmap.createBitmap(W, g.cardH, Bitmap.Config.ARGB_8888);
         Canvas oc = new Canvas(out);
         oc.clipRect(0, 0, g.colL, g.cardH);
@@ -419,10 +418,28 @@ final class Renderer {
     }
 
     /**
-     * The day strip (15, STRIP_Y), width 246, its two lines centred between the near bank's top edge and the card's:
-     * 5 days from today (page 0), or from 5 or 10 days on; aggregated from the column's own hourly samples.
+     * The day strip's pages side by side, each as wide as the card up to the timeline panel, from STRIP_TOP to the
+     * card's bottom: its own view over the card, which shows the first page, and a launcher can slide to the others.
      */
-    static void strip(Context ctx, Canvas c, Input in, Geo g) {
+    static Bitmap strips(Context ctx, Input in, Geo g) {
+        int top = Math.round(STRIP_TOP * g.k);
+        Bitmap bm = Bitmap.createBitmap(PAGES * g.colL, g.cardH - top, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        for (int p = 0; p < PAGES; p++) {
+            c.save();
+            c.translate(p * g.colL, -top);
+            c.clipRect(0, 0, g.colL, g.cardH);
+            strip(ctx, c, in, g, p);
+            c.restore();
+        }
+        return bm;
+    }
+
+    /**
+     * A page of the day strip (15, STRIP_Y), width 246, its two lines centred between the near bank's top edge and the
+     * card's: 5 days from today (page 0), or from 5 or 10 days on; aggregated from the column's own hourly samples.
+     */
+    static void strip(Context ctx, Canvas c, Input in, Geo g, int page) {
         float k = g.k;
         Timeline tl = in.tl;
         TextKit.Batch b = textBatch(ctx, g.cardW, g.cardH, k);
@@ -454,7 +471,7 @@ final class Renderer {
             List<Object[]> days = new ArrayList<>();
             float total = 0;
             // a page past the forecast's last day shows the last page that has days; only page 0 has today and its tint
-            int first = (old ? d0 + 1 : d0) + slots * Math.min(in.page, Math.max(0, (w.dT.length - 1 - d0) / slots));
+            int first = (old ? d0 + 1 : d0) + slots * Math.min(page, Math.max(0, (w.dT.length - 1 - d0) / slots));
             for (int i = first; i < first + slots && i >= 0 && i < w.dT.length; i++) {
                 boolean today = i == d0;
                 WxClass.Day day = today ? tl.todayFull() : tl.dayAt(i);

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Living Sky widget. Everything except the clock and the scrollable column is one pre-rendered bitmap (@id/bg).
+  Living Sky widget. Everything except the clock, the day strip and the scrollable column is one pre-rendered bitmap (@id/bg).
   Sizes / margins below are dp defaults; WidgetUpdater sets the exact pixel geometry at runtime.
 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
@@ -104,6 +104,17 @@
             android:layout_height="match_parent"
             android:background="@drawable/col_clip"
             android:clipToOutline="true">
+
+            <!-- the day strip: its three pages (15 days) side by side, clipped to the first; a launcher that takes
+                 swipes slides it (dev.victor.launcher). WidgetUpdater sets its exact size and top. -->
+            <ImageView
+                android:id="@+id/strip"
+                android:layout_width="810dp"
+                android:layout_height="55.4dp"
+                android:layout_marginTop="137dp"
+                android:scaleType="fitXY"
+                android:clickable="false"
+                android:importantForAccessibility="no" />
 
             <FrameLayout
                 android:id="@+id/col"
