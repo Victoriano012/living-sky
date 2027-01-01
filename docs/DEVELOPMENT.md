@@ -57,6 +57,7 @@ Notes:
   - Next 2 h: radar nowcast (Germany), then the 15-min forecast. From 3 h: the ensemble's chance (P).
   - Bars: 20 % faint, 50 % solid. Strip day: rain icon if any hour is solid, "chance" icon if 2+ hours are faint.
 - A picked city (pref `city`) is the whole widget: skyline, name, forecast and sun for its coordinates, without the phone's location. Hours and days are in the city's time zone; the clock stays on the phone's. Add a city to the dropdown in `Places.CITIES`. A pick is temporary: the launcher's `dev.livingsky.RESET_CITY` broadcast (on leaving home) returns to the current location.
+- The day strip shows 5 days from today, or from 5 or 10 days on: the launcher's `dev.livingsky.DAYS` broadcast (int extra `page`, 0–2; its swipe over the strip, page 0 on leaving home) picks the page, and only the strip is redrawn (`Updater.runStrip`). The forecast is one 16-day request.
 - The alarm pill shows only alarms from a clock app (Google Clock, or any app that handles "set an alarm"). Calendar and meeting apps can register reminders as alarms too; those are left out and logged (`adb logcat -s LivingSky`) as `not a clock app: hidden`.
 
 ## Debug

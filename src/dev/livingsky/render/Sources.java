@@ -13,7 +13,7 @@ import java.util.zip.InflaterInputStream;
 
 /**
  * Where the weather comes from (all keyless), in plain Java so the phone and the desktop harness use the same URLs:
- *   forecast  Open-Meteo best_match: current, hourly, 24 h of 15-min precipitation, sunrise / sunset;
+ *   forecast  Open-Meteo best_match: current, 16 days hourly, 24 h of 15-min precipitation, sunrise / sunset;
  *   ensemble  Open-Meteo icon_seamless (40 members), then gfs025, then ecmwf_ifs025: precipitation and snowfall;
  *   now (DE)  DWD radar (RADOLAN RV, 1 km, 5 min, with a 2 h nowcast) and the nearest DWD station, via Bright Sky.
  */
@@ -22,8 +22,10 @@ public final class Sources {
 
     public static final String UA = "LivingSkyWidget/1.0";
     public static final String[] ENS_MODELS = {"icon_seamless", "gfs025", "ecmwf_ifs025"};
-    /** Days of forecast and ensemble: today + the 4 strip days, plus the hour that ends strip day 4 at midnight. */
-    public static final int DAYS = 6;
+    /** Days of forecast: the strip's 3 pages of 5 days, plus the hour that ends the last one at midnight (16 is Open-Meteo's most). */
+    public static final int DAYS = 16;
+    /** Days of ensemble: the strip's first page the same way; later days take the forecast's own precipitation. */
+    public static final int ENS_DAYS = 6;
 
     public static final String F_CURRENT = "temperature_2m,apparent_temperature,relative_humidity_2m,uv_index,weather_code,cloud_cover,is_day,wind_speed_10m,wind_gusts_10m";
     public static final String F_HOURLY = "temperature_2m,weather_code,cloud_cover,uv_index,wind_gusts_10m,relative_humidity_2m,precipitation,snowfall";
@@ -39,7 +41,7 @@ public final class Sources {
 
     public static String ensembleUrl(double lat, double lon, String model) {
         return String.format(Locale.US, "https://ensemble-api.open-meteo.com/v1/ensemble?latitude=%.4f&longitude=%.4f", lat, lon)
-                + "&hourly=" + E_HOURLY + "&models=" + model + "&timezone=auto&forecast_days=" + DAYS + "&timeformat=unixtime";
+                + "&hourly=" + E_HOURLY + "&models=" + model + "&timezone=auto&forecast_days=" + ENS_DAYS + "&timeformat=unixtime";
     }
 
     // ---- Germany: DWD radar + station via Bright Sky

@@ -123,6 +123,7 @@ final class Renderer {
         boolean noData;        // no forecast at all yet: placeholders
         boolean day;           // daylight look (proposal B) for the text shadows
         boolean colValues;     // timeline column in values mode (after a tap)
+        int page;              // the day strip shows days [5 * page, 5 * page + 5), today = day 0
         double alarmAt = Double.NaN; // next alarm (hours since epoch), NaN if none
         double el;             // sun elevation now (condition words after sunset)
         TimeZone tz;
@@ -147,6 +148,7 @@ final class Renderer {
     static final class Out {
         Geo geo;
         Bitmap card, column;
+        Bitmap base;         // the card before its day strip and rounded clip: a page change redraws only those
         int[] rowEdges;      // px, ascending, first 0, last column height
         long[] rowIds;
         boolean night;
@@ -241,7 +243,7 @@ final class Renderer {
         o.day = in.day;
         o.el = sp.el;
         if (!in.mock && !WeatherFx.oldClouds && sp.state == WxState.SHOWERS) sp.cover = Math.max(sp.cover, 0.84); // grey wet sky
-        o.card = card(ctx, in, g, sp);
+        o.base = card(ctx, in, g, sp);
         // twilight: the day and night looks (sky, skyline, lights, stars) cross-fade between sun -2 and -6 deg,
         // so dusk and dawn have no step where the night look used to switch on at -4
         double nightness = Noise.sm(-2, -6, sp.el);
@@ -252,9 +254,10 @@ final class Renderer {
             Bitmap other = card(ctx, in, g, sp2);
             Paint bp = new Paint(Paint.FILTER_BITMAP_FLAG);
             bp.setAlpha((int) Math.round(255 * (sp.night ? 1 - nightness : nightness)));
-            new Canvas(o.card).drawBitmap(other, 0, 0, bp);
+            new Canvas(o.base).drawBitmap(other, 0, 0, bp);
             other.recycle();
         }
+        o.card = finish(ctx, in, g, o.base);
         column(ctx, in, g, o);
         return o;
     }
@@ -307,15 +310,22 @@ final class Renderer {
         sk.recycle();
         gr.recycle();
 
-        // 3. the card's part of the scene, and the text (everything but the clock, which is a live TextClock)
+        // 3. the card's part of the scene, and the place and condition (the clock is a live TextClock)
         Bitmap scene = bm;
         bm = Bitmap.createBitmap(W, g.cardH, Bitmap.Config.ARGB_8888);
         c = new Canvas(bm);
         c.drawBitmap(scene, 0, -dy, null);
         scene.recycle();
         text(ctx, c, in, g);
+        return bm;
+    }
 
-        // 4. rounded card (26 dp) + inset hairline, up to the timeline panel
+    /** The card from its base: the day strip (in.page), then the rounded card (26 dp) + inset hairline, up to the timeline panel. */
+    static Bitmap finish(Context ctx, Input in, Geo g, Bitmap base) {
+        float k = g.k;
+        int W = g.cardW;
+        Bitmap bm = base.copy(Bitmap.Config.ARGB_8888, true);
+        strip(ctx, new Canvas(bm), in, g);
         Bitmap out = Bitmap.createBitmap(W, g.cardH, Bitmap.Config.ARGB_8888);
         Canvas oc = new Canvas(out);
         oc.clipRect(0, 0, g.colL, g.cardH);
@@ -401,8 +411,17 @@ final class Renderer {
         }
         g.place = new RectF(left - 4 * k, by - (pitch + CAP * size + 5) * k - (lines.length - 1) * pitch * k, maxX + 4 * k, by - (pitch - 5) * k);
         b.text(pDate, cond, maxX - TextKit.width(pDate, cond, ls), by, ls);
+        b.flush(c, textShadows(ctx, k, in.day));
+    }
 
-        // --- day strip (15, STRIP_Y), width 246, its two lines centred between the near bank's top edge and the card's: today + 4 days, aggregated from the column's own hourly samples
+    /**
+     * The day strip (15, STRIP_Y), width 246, its two lines centred between the near bank's top edge and the card's:
+     * 5 days from today (page 0), or from 5 or 10 days on; aggregated from the column's own hourly samples.
+     */
+    static void strip(Context ctx, Canvas c, Input in, Geo g) {
+        float k = g.k;
+        Timeline tl = in.tl;
+        TextKit.Batch b = textBatch(ctx, g.cardW, g.cardH, k);
         List<float[]> iconPos = new ArrayList<>();
         List<String> iconKeys = new ArrayList<>();
         if (!in.noData) {
@@ -430,7 +449,8 @@ final class Renderer {
             float sls = -0.4f * k;
             List<Object[]> days = new ArrayList<>();
             float total = 0;
-            int first = old ? d0 + 1 : d0;
+            // a page past the forecast's last day shows the last page that has days; only page 0 has today and its tint
+            int first = (old ? d0 + 1 : d0) + slots * Math.min(in.page, Math.max(0, (w.dT.length - 1 - d0) / slots));
             for (int i = first; i < first + slots && i >= 0 && i < w.dT.length; i++) {
                 boolean today = i == d0;
                 WxClass.Day day = today ? tl.todayFull() : tl.dayAt(i);

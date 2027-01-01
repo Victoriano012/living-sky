@@ -48,6 +48,7 @@
                 <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
                 <!-- from the launcher when the user leaves home: a picked city is temporary, back to the current location -->
                 <action android:name="dev.livingsky.RESET_CITY" />
+                <action android:name="dev.livingsky.DAYS" />
             </intent-filter>
         </receiver>
 
