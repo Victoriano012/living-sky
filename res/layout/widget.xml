@@ -71,7 +71,7 @@
             android:id="@+id/clock_img"
             android:layout_width="196dp"
             android:layout_height="80dp"
-            android:layout_marginTop="10dp"
+            android:layout_marginTop="3dp"
             android:scaleType="fitXY"
             android:clickable="false"
             android:importantForAccessibility="no"
@@ -83,66 +83,94 @@
             android:layout_width="152dp"
             android:layout_height="54dp"
             android:layout_marginLeft="13dp"
-            android:layout_marginTop="22dp"
+            android:layout_marginTop="15dp"
             android:contentDescription="Clock"
             android:visibility="gone" />
 
-        <!-- timeline column: 48 h of pre-rendered bitmap slices in a scrollable list, clipped to 14 dp corners -->
+        <!-- tap target for the place name, right of the clock (opens the city dropdown); WidgetUpdater fits it to the name -->
         <FrameLayout
-            android:id="@+id/col"
-            android:layout_width="102dp"
-            android:layout_height="178.4dp"
-            android:layout_marginLeft="270dp"
-            android:layout_marginTop="7dp"
+            android:id="@+id/place_tap"
+            android:layout_width="100dp"
+            android:layout_height="19dp"
+            android:layout_marginLeft="164dp"
+            android:layout_marginTop="17dp"
+            android:contentDescription="Choose the city" />
+
+        <!-- timeline panel, the card's right section: 48 h of pre-rendered bitmap slices in a scrollable list, full height
+             and flush with the card's edges. The card-sized frame clips it to the card's 26 dp corners (a uniform
+             round rect, because per-corner outlines only clip from API 33). -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
             android:background="@drawable/col_clip"
             android:clipToOutline="true">
 
-            <ListView
-                android:id="@+id/list"
-                android:layout_width="match_parent"
+            <FrameLayout
+                android:id="@+id/col"
+                android:layout_width="109.4dp"
                 android:layout_height="match_parent"
-                android:divider="@null"
-                android:dividerHeight="0dp"
-                android:scrollbars="none"
-                android:overScrollMode="never"
-                android:fadingEdge="none"
-                android:requiresFadingEdge="none"
-                android:listSelector="@android:color/transparent"
-                android:cacheColorHint="@android:color/transparent" />
+                android:layout_marginLeft="270dp"
+                android:background="#FF2A2C35">
 
-            <ImageView
-                android:id="@+id/fade"
-                android:layout_width="match_parent"
-                android:layout_height="22dp"
-                android:layout_gravity="bottom"
-                android:scaleType="fitXY"
-                android:src="@drawable/col_fade"
-                android:clickable="false"
-                android:focusable="false"
-                android:importantForAccessibility="no" />
+                <ListView
+                    android:id="@+id/list"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:divider="@null"
+                    android:dividerHeight="0dp"
+                    android:scrollbars="none"
+                    android:overScrollMode="never"
+                    android:fadingEdge="none"
+                    android:requiresFadingEdge="none"
+                    android:listSelector="@android:color/transparent"
+                    android:cacheColorHint="@android:color/transparent" />
 
-            <!-- values mode only: static "Rain · RH · UV" legend in the bottom fade (never scrolls) -->
-            <ImageView
-                android:id="@+id/col_legend"
-                android:layout_width="match_parent"
-                android:layout_height="22dp"
-                android:layout_gravity="bottom"
-                android:scaleType="fitXY"
-                android:clickable="false"
-                android:focusable="false"
-                android:visibility="gone"
-                android:contentDescription="Rain probability, relative humidity, UV" />
+                <ImageView
+                    android:id="@+id/fade"
+                    android:layout_width="match_parent"
+                    android:layout_height="18dp"
+                    android:layout_gravity="bottom"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/col_fade"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:importantForAccessibility="no" />
 
-            <!-- next alarm 7.5-12 h ahead: a static tab on the bottom edge (never scrolls); its own tap opens the
-                 alarm in Clock, so it does not toggle the values -->
-            <ImageView
-                android:id="@+id/col_alarm"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="bottom|center_horizontal"
-                android:scaleType="fitXY"
-                android:visibility="gone"
-                android:contentDescription="Next alarm" />
+                <!-- values mode only: static "Rain · RH · UV" legend over the last row (never scrolls) -->
+                <ImageView
+                    android:id="@+id/col_legend"
+                    android:layout_width="match_parent"
+                    android:layout_height="34.3dp"
+                    android:layout_gravity="bottom"
+                    android:scaleType="fitXY"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:visibility="gone"
+                    android:contentDescription="Rain probability, relative humidity, UV" />
+
+                <!-- next alarm 7-12 h ahead: a static tab on the bottom edge (never scrolls), centred between the hour
+                     and temperature digits like the pill; its own tap opens the alarm in Clock, so it does not toggle
+                     the values -->
+                <ImageView
+                    android:id="@+id/col_alarm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="bottom|center_horizontal"
+                    android:layout_marginRight="4.4dp"
+                    android:scaleType="fitXY"
+                    android:visibility="gone"
+                    android:contentDescription="Next alarm" />
+
+                <!-- the card's hairline carried on around the panel, and the divider on its left edge (static) -->
+                <ImageView
+                    android:id="@+id/col_edge"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="fitXY"
+                    android:clickable="false"
+                    android:focusable="false"
+                    android:importantForAccessibility="no" />
+            </FrameLayout>
         </FrameLayout>
     </FrameLayout>
 </FrameLayout>

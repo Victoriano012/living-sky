@@ -5,6 +5,8 @@
  "lat": 41.7419,
  "lon": 1.3849,
  "radius_km": 4,
+ "scale": 1.1,
+ "anchor": [262, 137],
  "label": "Portell, Sant Ramon",
  "view": "From the top of Portell (Placa Major by the Torre de Guaita, ~660 m) looking south-west (bearing 215 deg) over the village roofs and the Segarra cereal plateau to the Santuari / Convent de Sant Ramon de Portell, 2.2 km away on the same plateau: the convent's east and north faces, the church cimbori and the north facade with its espadanya. Behind it and across the left half, 26-37 km away, the wind farms of the Conca de Barbera uplands line the horizon (red aviation lights at night). Convent 3D-modelled from aerial imagery/OSM and photos and projected along the real view direction at 1 m = 1.35 dp (cimbori + cross about 56 dp, town-landmark tier); far ridge (SRTM) and turbines (OSM positions) in the same angular frame.",
  "landmarks": [

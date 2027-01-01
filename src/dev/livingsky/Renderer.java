@@ -36,8 +36,9 @@ import dev.livingsky.render.WxState;
 
 /**
  * Renders the widget exactly like the approved HTML/JS reference (design/skylines/preview/ulm_*.html + sky8.js):
- * the card bitmap (sky, skyline SVG, near-bank ground, column shadow, all left text, day strip) and the tall
- * 48 h column bitmap (sky band, 15-min rain bars, hour labels, hourly temperatures). Layout numbers are the CSS
+ * the card bitmap (sky, skyline SVG, near-bank ground, all left text, day strip; its left section only, the
+ * timeline panel is the card's right section) and the tall 48 h column bitmap (sky band, 15-min rain bars, hour
+ * labels, hourly temperatures). Layout numbers are the CSS
  * values in dp; Inter metrics give the same baselines as Chromium.
  */
 final class Renderer {
@@ -48,11 +49,23 @@ final class Renderer {
 
     // card + column geometry (dp)
     static final float CARD_W = 379.4f, CARD_H = 192.4f;
-    static final float COL_X0 = 270, COL_X1 = 372, COL_Y0 = 7, COL_Y1 = 185.4f;
-    static final float VIEW_H = 8, TOTAL_H = 72;
-    static final float PXH = (COL_Y1 - COL_Y0) / VIEW_H; // dp per hour in the column
+    // the timeline panel is the card's right section: x from COL_X0 to the card's edge, full height. Its rows keep
+    // COL_PAD from the divider (like the left section's content) and COL_PAD_R from the card's edge (like the left
+    // text's margin, and clear of the 26 dp corners)
+    static final float COL_X0 = 270, COL_W = CARD_W - COL_X0, COL_PAD = 10, COL_PAD_R = 14.4f;
+    // at rest the panel shows VIEW_H hour rows, the current hour first, their digits (8 dp tall) COL_MY from its top
+    // and bottom edges: COL_Y0 is the first hour line
+    static final float VIEW_H = 8, TOTAL_H = 72, COL_MY = 14;
+    static final float PXH = (CARD_H - 2 * COL_MY - 8) / (VIEW_H - 1); // dp per hour in the column
     // Inter vertical metrics (per em)
-    static final float ASC = 1984f / 2048, LH = (1984f + 494f) / 2048;
+    static final float ASC = 1984f / 2048, LH = (1984f + 494f) / 2048, CAP = 1490f / 2048;
+    static final float COL_Y0 = COL_MY + 8 + 7 - ASC * 11;
+    // the bottom fade stays under the last row's digits; the values legend covers that row and most of the gap above it
+    static final float FADE_H = COL_MY + 4, LEGEND_H = COL_MY + 8 + PXH - 10;
+    // the scene (sky, skyline, near bank, weather) is painted RISE dp taller than the card and shown from RISE down:
+    // the skyline and the bank stand that much higher, over a taller day strip
+    static final float RISE = 8, STRIP_Y = 151;
+    static final float CLOCK_TOP = 15;   // the clock's line box (54 dp): its digits start 7.4 dp lower
     static final String MINUS = "−";
     static final String FEAT = "tnum, cv11", FEAT_STRIP = "cv11";
     static final boolean CARD_HAIRLINE = true;
@@ -60,7 +73,7 @@ final class Renderer {
     static float baseline(float top, float size) { return top + ASC * size; }
 
     /**
-     * The card's left text (location, clock, temperature, feels-like, UV / RH, day strip) has the column numbers' halo:
+     * The card's left text (clock, place, condition, day strip) has the column numbers' halo:
      * each glyph its own soft shadow, from the glyphs at full strength grown by a 0.6 dp round stroke, two black shadows
      * 4 dp + 1.2 dp at 70 % (Raul's choice "A", 24 Nov). No shared darkening behind the text block.
      * Debug (--es textfx): "old" = the previous look (CSS shadows with the 12 / 26 dp halos, plus the sky's text scrim),
@@ -117,7 +130,8 @@ final class Renderer {
 
     static final class Geo {
         float k;
-        int cardW, cardH, colL, colT, colW, colH;
+        int cardW, cardH, colL, colW;
+        RectF place;           // the place name (px), set by text(): the dropdown's tap target
 
         static Geo of(float k) {
             Geo g = new Geo();
@@ -125,9 +139,7 @@ final class Renderer {
             g.cardW = Math.round(CARD_W * k);
             g.cardH = Math.round(CARD_H * k);
             g.colL = Math.round(COL_X0 * k);
-            g.colT = Math.round(COL_Y0 * k);
-            g.colW = Math.round((COL_X1 - COL_X0) * k);
-            g.colH = Math.round((COL_Y1 - COL_Y0) * k);
+            g.colW = g.cardW - g.colL;
             return g;
         }
     }
@@ -145,7 +157,7 @@ final class Renderer {
         int alarmMode;       // ALARM_NONE / ALARM_PILL (in the column) / ALARM_TAB (static tab on the column's bottom edge)
         Bitmap alarmTab;     // the tab bitmap (with its shadow margins), null unless ALARM_TAB
         String alarmText;    // "8:45"
-        float clockBaselineDp = baseline(22, 54, 54);
+        float clockBaselineDp = baseline(CLOCK_TOP, 54, 54);
         String info;
     }
 
@@ -156,16 +168,16 @@ final class Renderer {
         return (r < 0 ? MINUS + (-r) : String.valueOf(r)) + "°";
     }
 
-    /** Renders an SVG whose viewBox is the card (0 0 379.4 192.4) in card coordinates (1 user unit = 1 dp). */
+    /** Renders an SVG whose viewBox is the card (0 0 379.4 192.4) at 1 user unit = 1 dp, down to the scene's bottom. */
     static void svg(Canvas c, String doc, float k) {
         try {
             SVG s = SVG.getFromString(doc);
             s.setDocumentWidth(CARD_W);
-            s.setDocumentHeight(CARD_H);
-            s.setDocumentViewBox(0, 0, CARD_W, CARD_H);
+            s.setDocumentHeight(CARD_H + RISE);
+            s.setDocumentViewBox(0, 0, CARD_W, CARD_H + RISE);
             c.save();
             c.scale(k, k);
-            s.renderToCanvas(c, new RenderOptions().viewPort(0, 0, CARD_W, CARD_H));
+            s.renderToCanvas(c, new RenderOptions().viewPort(0, 0, CARD_W, CARD_H + RISE));
             c.restore();
         } catch (Exception e) {
             android.util.Log.w(Locator.TAG, "svg render failed", e);
@@ -260,11 +272,11 @@ final class Renderer {
 
     static Bitmap card(Context ctx, Input in, Geo g, SkyShader.Params sp) {
         float k = g.k;
-        int W = g.cardW, H = g.cardH;
+        int W = g.cardW, dy = Math.round(RISE * k), H = g.cardH + dy;   // the scene
         // 1. sky: painted at half resolution, upscaled (bicubic) and grained, like sky8.js paint(sky, W, H, 0.5, ..., 7)
         sp.layerClouds = !in.mock && WeatherFx.layerClouds(sp.state, 1);
         sp.noScrim = !oldText(ctx);   // the text carries its own halo: no shared darkening behind it
-        int pw = (int) Math.round(CARD_W * k * 0.5), ph = (int) Math.round(CARD_H * k * 0.5);
+        int pw = (int) Math.round(CARD_W * k * 0.5), ph = (int) Math.round(H * 0.5);
         int[] lo = new SkyShader(sp).render(pw, ph, k * 0.5);
         int[] full = Px.upscale(lo, pw, ph, W, H);
         Px.grain(full, 7, System.nanoTime());
@@ -295,47 +307,52 @@ final class Renderer {
         sk.recycle();
         gr.recycle();
 
-        // 3. column: soft shadow to the left (-6px 0 18px rgba(10,12,20,.35)) and a .6 px white hairline (28 %)
-        RectF col = new RectF(g.colL, g.colT, g.colL + g.colW, g.colT + g.colH);
-        Paint sh = new Paint(Paint.ANTI_ALIAS_FLAG);
-        sh.setColor(Color.argb(Math.round(0.35f * 255), 10, 12, 20));
-        sh.setMaskFilter(new BlurMaskFilter(TextKit.blurRadius(9 * k), BlurMaskFilter.Blur.NORMAL));
-        RectF shr = new RectF(col);
-        shr.offset(-6 * k, 0);
-        c.drawRoundRect(shr, 14 * k, 14 * k, sh);
-        Path ring = new Path();
-        ring.setFillType(Path.FillType.EVEN_ODD);
-        RectF outer = new RectF(col);
-        outer.inset(-0.6f * k, -0.6f * k);
-        ring.addRoundRect(outer, 14.6f * k, 14.6f * k, Path.Direction.CW);
-        ring.addRoundRect(col, 14 * k, 14 * k, Path.Direction.CW);
-        Paint rp = new Paint(Paint.ANTI_ALIAS_FLAG);
-        rp.setColor(Color.argb(Math.round(0.28f * 255), 255, 255, 255));
-        c.drawPath(ring, rp);
-
-        // 4. text (everything but the clock, which is a live TextClock)
+        // 3. the card's part of the scene, and the text (everything but the clock, which is a live TextClock)
+        Bitmap scene = bm;
+        bm = Bitmap.createBitmap(W, g.cardH, Bitmap.Config.ARGB_8888);
+        c = new Canvas(bm);
+        c.drawBitmap(scene, 0, -dy, null);
+        scene.recycle();
         text(ctx, c, in, g);
 
-        // 5. rounded card (26 dp) + inset hairline
-        Bitmap out = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
+        // 4. rounded card (26 dp) + inset hairline, up to the timeline panel
+        Bitmap out = Bitmap.createBitmap(W, g.cardH, Bitmap.Config.ARGB_8888);
         Canvas oc = new Canvas(out);
+        oc.clipRect(0, 0, g.colL, g.cardH);
         Paint cp = new Paint(Paint.ANTI_ALIAS_FLAG);
         cp.setShader(new BitmapShader(bm, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP));
         RectF card = new RectF(0, 0, CARD_W * k, CARD_H * k);
         oc.drawRoundRect(card, 26 * k, 26 * k, cp);
-        if (CARD_HAIRLINE) {
-            Path hl = new Path();
-            hl.setFillType(Path.FillType.EVEN_ODD);
-            hl.addRoundRect(card, 26 * k, 26 * k, Path.Direction.CW);
-            RectF inner = new RectF(card);
-            inner.inset(0.6f * k, 0.6f * k);
-            hl.addRoundRect(inner, 25.4f * k, 25.4f * k, Path.Direction.CW);
-            Paint hp = new Paint(Paint.ANTI_ALIAS_FLAG);
-            hp.setColor(Color.argb(Math.round(0.22f * 255), 255, 255, 255));
-            oc.drawPath(hl, hp);
-        }
+        if (CARD_HAIRLINE) hairline(oc, k);
         bm.recycle();
         return out;
+    }
+
+    /** The card's inset hairline: .6 dp, white 22 %. */
+    static void hairline(Canvas c, float k) {
+        RectF card = new RectF(0, 0, CARD_W * k, CARD_H * k);
+        Path hl = new Path();
+        hl.setFillType(Path.FillType.EVEN_ODD);
+        hl.addRoundRect(card, 26 * k, 26 * k, Path.Direction.CW);
+        RectF inner = new RectF(card);
+        inner.inset(0.6f * k, 0.6f * k);
+        hl.addRoundRect(inner, 25.4f * k, 25.4f * k, Path.Direction.CW);
+        Paint hp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        hp.setColor(white(0.22f));
+        c.drawPath(hl, hp);
+    }
+
+    /** The timeline panel's static edge, over its scrolling rows: the card's hairline carried on around it, and the divider. */
+    static Bitmap colEdge(Geo g) {
+        float k = g.k;
+        Bitmap bm = Bitmap.createBitmap(g.colW, g.cardH, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(bm);
+        c.translate(-g.colL, 0);
+        if (CARD_HAIRLINE) hairline(c, k);
+        Paint dp = new Paint(Paint.ANTI_ALIAS_FLAG);
+        dp.setColor(white(0.22f));
+        c.drawRect(g.colL, 0.6f * k, g.colL + 0.6f * k, g.cardH - 0.6f * k, dp);
+        return bm;
     }
 
     static int white(float a) { return Color.argb(Math.round(a * 255), 255, 255, 255); }
@@ -343,85 +360,49 @@ final class Renderer {
     static void text(Context ctx, Canvas c, Input in, Geo g) {
         float k = g.k;
         Timeline tl = in.tl;
-        Timeline.Sample now = tl.now;
         TextKit.Batch b = textBatch(ctx, g.cardW, g.cardH, k);
 
-        // --- location line (17, 11): arrow, "Sublocality, City" (12 dp, 500), " · Sun, 22 Nov" (400, 85 %); opacity .95
-        float size = 12, ls = 0.2f * k, top = 11;
-        float by = baseline(top, size) * k;
+        // --- place and condition right of the clock, right-aligned at x 260, from the top of the clock's digits down:
+        // the place (12 dp, 500) and under it the condition (400, 85 %);
+        // opacity .95. A "Sublocality, City" too wide for one line takes two.
+        float size = 12, ls = 0.2f * k, pitch = 15, maxX = 260 * k;
         Paint pMain = TextKit.paint(ctx, 500, size * k, white(0.95f), FEAT);
         Paint pDate = TextKit.paint(ctx, 400, size * k, white(0.95f * 0.85f), FEAT);
-        // layout option 1: the current condition instead of the date (the date's style; the reference mock keeps the date)
-        String place = in.place == null || in.place.isEmpty() ? "" : in.place;
-        float x0 = 17 + 10 + 4;
-        float maxX = 260 * k;
-        String[] cands;
-        if (in.mock || in.noData) {
+        float clockR = 13 * k + TextKit.width(TextKit.paint(ctx, 200, 54 * k, Color.WHITE, FEAT), "00:00", -1.8f * k);
+        float maxW = maxX - clockR - 8 * k;
+        String place = in.place == null ? "" : in.place;
+        int comma = place.indexOf(", ");
+        String[] lines = comma > 0 && TextKit.width(pMain, place, ls) > maxW
+                ? new String[]{place.substring(0, comma), place.substring(comma + 2)} : new String[]{place};
+        String cond;
+        if (in.mock) {   // the reference mock keeps the date
             SimpleDateFormat df = new SimpleDateFormat("EEE, d MMM", Locale.ENGLISH);
             df.setTimeZone(in.tz);
-            cands = new String[]{df.format(new Date((long) (in.now * 3600000L)))};
+            cond = df.format(new Date((long) (in.now * 3600000L)));
+        } else if (in.noData) {
+            cond = "No weather yet";
         } else {
             // the same state the card's sky shows (one classifier, the timeline's "now")
             WxState st = Scene.state(tl);
             String[] cw = WxClass.word(st, in.el < -0.83);
             st.windy = false;
             String[] plain = WxClass.word(st, in.el < -0.83);
-            // fit at x <= 260 dp: full word, short word, without ", windy", then ellipsize the location
-            cands = new String[]{cw[0], cw[1], cw[1].equals("Windy") ? cw[1] : plain[1]};
+            // the first that fits: full word, short word, without ", windy"
+            cond = cw[1].equals("Windy") ? cw[1] : plain[1];
+            for (String cnd : new String[]{cw[1], cw[0]}) if (TextKit.width(pDate, cnd, ls) <= maxW) cond = cnd;
         }
-        String date = "\u00a0·\u00a0" + cands[0];
-        float mainW = TextKit.width(pMain, place, ls);
-        for (String cnd : cands) {
-            date = "\u00a0·\u00a0" + cnd;
-            if (x0 * k + mainW + 4 * k + TextKit.width(pDate, date, ls) <= maxX) break;
+        float by = (baseline(CLOCK_TOP, 54, 54) - CAP * 54 + CAP * size) * k, left = maxX;
+        for (String line : lines) {
+            while (line.length() > 3 && TextKit.width(pMain, line, ls) > maxW) line = line.substring(0, line.length() - 2).trim() + "…";
+            float x = maxX - TextKit.width(pMain, line, ls);
+            b.text(pMain, line, x, by, ls);
+            left = Math.min(left, x);
+            by += pitch * k;
         }
-        float dateW = TextKit.width(pDate, date, ls);
-        while (place.length() > 3 && x0 * k + TextKit.width(pMain, place, ls) + 4 * k + dateW > maxX) {
-            place = place.substring(0, place.length() - 2).trim() + "…";
-        }
-        float x = x0 * k;
-        if (!place.isEmpty()) {
-            x = b.text(pMain, place, x, by, ls) + 4 * k;
-        }
-        b.text(pDate, date, x, by, ls);
-        // arrow glyph (an SVG, so no text-shadow), vertically centred in the 14.52 dp line box
-        Path arrow = new Path();
-        float ax = 17 * k, ay = (top + (LH * size - 10) / 2) * k, as = 10f / 24 * k;
-        arrow.moveTo(ax + 3 * as, ay + 11 * as);
-        arrow.lineTo(ax + 21 * as, ay + 3 * as);
-        arrow.lineTo(ax + 13 * as, ay + 21 * as);
-        arrow.lineTo(ax + 11 * as, ay + 13 * as);
-        arrow.close();
-        Paint ap = new Paint(Paint.ANTI_ALIAS_FLAG);
-        ap.setColor(white(0.95f));
+        g.place = new RectF(left - 4 * k, by - (pitch + CAP * size + 5) * k - (lines.length - 1) * pitch * k, maxX + 4 * k, by - (pitch - 5) * k);
+        b.text(pDate, cond, maxX - TextKit.width(pDate, cond, ls), by, ls);
 
-        // --- temperature (14, 78.9): 33.3 dp, 300, letter-spacing -1, whole degrees
-        String tempS = in.noData ? "–°" : deg(now.temp);
-        Paint pT = TextKit.paint(ctx, 300, 33.3f * k, Color.WHITE, FEAT);
-        float tls = -1 * k;
-        b.text(pT, tempS, 14 * k, baseline(78.9f, 33.3f, 33.3f) * k, tls);
-        // The approved sketch measured the temperature before Inter had loaded, which left a fixed 8.7 dp between
-        // the ink of the last glyph and "Feels like"; keep that visual gap for any temperature.
-        float right = TextKit.inkRight(pT, tempS, 14 * k, tls) + 8.7f * k;
-
-        // --- "Feels like 1°" (13 dp, 500) at y 80
-        Paint pC = TextKit.paint(ctx, 500, 13 * k, Color.WHITE, FEAT);
-        b.text(pC, in.noData ? "Waiting for weather…" : "Feels like " + deg(now.feels), right, baseline(80, 13) * k, 0);
-
-        // --- "UV 1   RH 93%" at y 97.5 (11.5 dp, labels #dbe9ff, values 600 white), line-height 14
-        if (!in.noData) {
-            float sb = baseline(97.5f, 11.5f, 14) * k;
-            Paint pL = TextKit.paint(ctx, 400, 11.5f * k, 0xffdbe9ff, FEAT);
-            Paint pV = TextKit.paint(ctx, 600, 11.5f * k, Color.WHITE, FEAT);
-            float sx = right;
-            sx = b.text(pL, "UV ", sx, sb, 0);
-            sx = b.text(pV, String.valueOf(Math.max(0, Math.round(now.uv))), sx, sb, 0);
-            sx += 10 * k;
-            sx = b.text(pL, "RH ", sx, sb, 0);
-            b.text(pV, Math.round(Math.max(0, now.rh)) + "%", sx, sb, 0);
-        }
-
-        // --- day strip (15, 150), width 246: today + 4 days, aggregated from the column's own hourly samples
+        // --- day strip (15, STRIP_Y), width 246, its two lines centred between the near bank's top edge and the card's: today + 4 days, aggregated from the column's own hourly samples
         List<float[]> iconPos = new ArrayList<>();
         List<String> iconKeys = new ArrayList<>();
         if (!in.noData) {
@@ -465,14 +446,14 @@ final class Renderer {
             int n = days.size();
             float gap = n > 1 ? Math.max(0, (246 * k - total) / (n - 1)) : 0;
             float dx = 15 * k;
-            float yName = (150 + (15.5f - LH * sName) / 2 + ASC * sName) * k;
-            float yNum = (150 + 15.5f + ASC * sHi) * k;
+            float yName = (STRIP_Y + (15.5f - LH * sName) / 2 + ASC * sName) * k;
+            float yNum = (STRIP_Y + 15.5f + ASC * sHi) * k;
             for (Object[] d : days) {
                 float nameW = (Float) d[3], hiW = (Float) d[4], dayW = (Float) d[5];
                 boolean today = (Boolean) d[7];
                 b.text(today ? pToday : pD, (String) d[0], dx, yName, 0);
                 if (today && !old && !oldMark) todayTint(c, dx, dayW, k);
-                iconPos.add(new float[]{dx / k + nameW / k + 3, 148 + (19.5f - sIcon) / 2, sIcon});
+                iconPos.add(new float[]{dx / k + nameW / k + 3, STRIP_Y - 2 + (19.5f - sIcon) / 2, sIcon});
                 iconKeys.add((String) d[6]);
                 numText(b, pH, (String) d[1], dx, yNum, sls, k);
                 numText(b, pLo, (String) d[2], dx + hiW + 2.5f * k, yNum, sls, k);
@@ -482,13 +463,12 @@ final class Renderer {
         }
 
         b.flush(c, textShadows(ctx, k, in.day));
-        c.drawPath(arrow, ap);
         for (int i = 0; i < iconPos.size(); i++) icon(ctx, c, iconKeys.get(i), iconPos.get(i)[0], iconPos.get(i)[1], iconPos.get(i)[2], k);
     }
 
     /** Today's tint in the strip: a white 11 % tint over the slot, from the strip's top to the card's bottom edge. */
     static void todayTint(Canvas c, float dx, float dayW, float k) {
-        RectF r = new RectF(dx - 5 * k, 145 * k, dx + dayW + 4 * k, CARD_H * k);
+        RectF r = new RectF(dx - 5 * k, (STRIP_Y - 14) * k, dx + dayW + 4 * k, CARD_H * k);
         float rad = 10 * k;
         Path p = new Path();
         p.addRoundRect(r, new float[]{rad, rad, rad, rad, 0, 0, 0, 0}, Path.Direction.CW);   // the card's corner clips the bottom
@@ -532,11 +512,14 @@ final class Renderer {
     // ------------------------------------------------------------------ column
     static void column(Context ctx, Input in, Geo g, Out o) {
         float k = g.k;
-        float CW = COL_X1 - COL_X0;
+        float CW = COL_W;
         double now = in.now;
+        // the column starts COL_Y0 above the current full hour (local), so the hour rows sit at the same height all hour
+        double off = in.tz.getOffset((long) (now * 3600000L)) / 3600000.0;
+        double top = Math.floor(now + off) - off - COL_Y0 / PXH;
         Timeline tl = in.tl;
         float CHdp = TOTAL_H * PXH;
-        int Wc = (int) Math.round(CW * k), Hc = (int) Math.round(CHdp * k);
+        int Wc = g.colW, Hc = (int) Math.round(CHdp * k);
         // sky band at 0.6 x resolution, upscaled, grain 6
         // the sky band is the expensive part: cached, so a tap (bars <-> values) only redraws the overlay
         String bandKey = tl.key + "|" + Math.round(now * 3600) + "|" + in.lat + "|" + in.lon + "|" + Wc + "x" + Hc + "|" + in.mock;
@@ -546,7 +529,7 @@ final class Renderer {
         }
         if (full == null) {
             int pw = (int) Math.round(CW * k * 0.6), ph = (int) Math.round(CHdp * k * 0.6);
-            BandShader bs = new BandShader(tl, now, PXH, in.lat, in.lon, 20261121);
+            BandShader bs = new BandShader(tl, top, PXH, in.lat, in.lon, 20261121);
             bs.daylight = !in.mock;
             int[] lo = bs.render(pw, ph, k * 0.6);
             full = Px.upscale(lo, pw, ph, Wc, Hc);
@@ -559,12 +542,12 @@ final class Renderer {
         Bitmap bm = Bitmap.createBitmap(Wc, Hc, Bitmap.Config.ARGB_8888);
         bm.setPixels(full, 0, Wc, 0, 0, Wc, Hc);
         Canvas c = new Canvas(bm);
-        double T1 = now + TOTAL_H;
+        double T1 = top + TOTAL_H;
 
         // 15-min bars: x 27, length = the rate if it falls (26 dp per mm/h, capped); a hairline of air between slots.
         // "Likely" bars are solid as before; "possible" bars are translucent with a crisp edge, so they still read
         // over bright cloud. Beyond the 15-min data the length follows a smooth envelope between hour centres.
-        float bx = 27, bmax = CW - bx - 16 - 8;
+        float bx = COL_PAD + 20, bmax = CW - COL_PAD_R - bx - 17;
         Paint fp = new Paint(Paint.ANTI_ALIAS_FLAG);
         Paint wp = new Paint(Paint.ANTI_ALIAS_FLAG);
         wp.setColor(0xfff2f5fb);
@@ -577,7 +560,7 @@ final class Renderer {
             double v = barRate(tl, s0 + 0.125, sm);
             boolean solid = WxClass.solid(sm);
             int pt = WxClass.ptype(sm);
-            double ya = (Math.max(s0, now) - now) * PXH, yb = (s0 + 0.25 - now) * PXH;
+            double ya = (Math.max(s0, now) - top) * PXH, yb = (s0 + 0.25 - top) * PXH;
             float bw = (float) Math.min(bmax, v * 26);
             RectF r = new RectF(bx * k, (float) (ya + 0.4) * k, (bx + bw) * k, (float) (ya + 0.4 + Math.max(0.6, yb - ya - 0.8)) * k);
             int col = WxClass.barColor(pt, v);
@@ -640,7 +623,6 @@ final class Renderer {
         cal.set(Calendar.MINUTE, 0);
         cal.set(Calendar.SECOND, 0);
         cal.set(Calendar.MILLISECOND, 0);
-        cal.add(Calendar.HOUR_OF_DAY, 1);
         List<Integer> edges = new ArrayList<>();
         List<Long> ids = new ArrayList<>();
         edges.add(0);
@@ -648,19 +630,19 @@ final class Renderer {
         while (true) {
             double h = cal.getTimeInMillis() / 3600000.0;
             if (h >= T1) break;
-            float y = (float) ((h - now) * PXH);
+            float y = (float) ((h - top) * PXH);
             int ey = Math.round(y * k);
-            if (ey >= 3 && ey < Hc - 3) { edges.add(ey); ids.add((long) Math.round(h)); }
-            if (h >= now + 0.25) {
+            if (h > now && ey < Hc - 3) { edges.add(ey); ids.add((long) Math.round(h)); }
+            {
                 float lb = (y - 7 + ASC * 11) * k;
                 // midnight: the two-letter day name ("MO") replaces the 00 label; the row keeps its temperature
                 if (cal.get(Calendar.HOUR_OF_DAY) == 0) {
                     String d = DAY2[cal.get(Calendar.DAY_OF_WEEK) - 1];
-                    b.text(pDay, d, 7 * k, lb, 0);
+                    b.text(pDay, d, COL_PAD * k, lb, 0);
                 } else {
-                    b.text(pHour, String.format(Locale.US, "%02d", cal.get(Calendar.HOUR_OF_DAY)), 7 * k, lb, 0);
+                    b.text(pHour, String.format(Locale.US, "%02d", cal.get(Calendar.HOUR_OF_DAY)), COL_PAD * k, lb, 0);
                 }
-                float rx = (CW - 7) * k;
+                float rx = (CW - COL_PAD_R) * k;
                 Timeline.Sample hs = tl.hourAt(h);   // the strip's max / min are these same numbers
                 if (hs != null && (!values || VALUES_KEEP_TEMP)) {
                     String t = deg(hs.temp);
@@ -679,7 +661,9 @@ final class Renderer {
         // more than 12 h away; between, a static tab on the column's bottom edge instead (no pill); neither in values mode
         o.alarmMode = alarmMode(in, now, T1, values);
         o.alarmText = Double.isNaN(in.alarmAt) ? null : alarmText(in);
-        if (o.alarmMode == ALARM_PILL) alarmPill(ctx, c, in, (float) ((in.alarmAt - now) * PXH), CW, k);
+        // (centred between the hour and the temperature digits)
+        if (o.alarmMode == ALARM_PILL)
+            alarmPill(ctx, c, in, (float) ((in.alarmAt - top) * PXH), COL_PAD + CW - COL_PAD_R - TextKit.width(pTemp, "°", 0) / k, k);
         o.alarmTab = o.alarmMode == ALARM_TAB ? alarmTab(ctx, in, k) : null;
         o.column = bm;
         o.rowEdges = new int[edges.size()];
@@ -689,7 +673,7 @@ final class Renderer {
     }
 
     // bitmap clock region (dp, card coordinates): glyphs + the 10 px glow
-    static final float CLOCK_X = 0, CLOCK_Y = 10, CLOCK_W = 196, CLOCK_H = 80;
+    static final float CLOCK_X = 0, CLOCK_Y = CLOCK_TOP - 12, CLOCK_W = 196, CLOCK_H = 80;
 
     /** The clock as a transparent bitmap: Inter ExtraLight 54 dp, letter-spacing -1.8, both CSS text shadows. */
     static Bitmap clock(Context ctx, String text, float k) { return clock(ctx, text, k, false); }
@@ -701,7 +685,7 @@ final class Renderer {
         c.translate(-CLOCK_X * k, -CLOCK_Y * k);
         TextKit.Batch t = textBatch(ctx, Math.round(CARD_W * k), Math.round(CARD_H * k), k);
         Paint pc = TextKit.paint(ctx, 200, 54 * k, Color.WHITE, FEAT);
-        t.text(pc, text, 13 * k, baseline(22, 54, 54) * k, -1.8f * k);
+        t.text(pc, text, 13 * k, baseline(CLOCK_TOP, 54, 54) * k, -1.8f * k);
         t.flush(c, textShadows(ctx, k, day));
         return b;
     }
@@ -759,8 +743,8 @@ final class Renderer {
     static final float AL_FONT = 11 * AL_K, AL_ICON = 9.5f * AL_K, AL_GAP = 2.5f * AL_K, AL_R = 8 * AL_K;
     static final float PILL_H = 16 * AL_K, PILL_PADL = 5 * AL_K, PILL_PADR = 7 * AL_K;
     static final float TAB_H = 15.5f * AL_K, TAB_PADL = 5.5f * AL_K, TAB_PADR = 5 * AL_K;
-    /** The pill is readable in the column at rest when alarm - (current full hour) <= 7.5 h; the tab covers up to 12 h. */
-    static final double AL_REST_H = 7.5, AL_TAB_H = 12;
+    /** The pill is readable in the column at rest when alarm - (current full hour) <= 7 h (the last row); the tab covers up to 12 h. */
+    static final double AL_REST_H = 7, AL_TAB_H = 12;
     static final int AL_BG = 0xfff3f5f9, AL_INK = 0xff1a1e2b;
 
     static int alarmMode(Input in, double now, double T1, boolean values) {
@@ -889,19 +873,19 @@ final class Renderer {
         return best;
     }
 
-    /** The static "Rain · RH · UV" legend in the bottom fade (values mode only; never scrolls). */
+    /** The static "Rain · RH · UV" legend over the panel's last row (values mode only; never scrolls). */
     static Bitmap legend(Context ctx, Geo g) {
         float k = g.k;
-        int W = g.colW, H = Math.round(22 * k);
+        int W = g.colW, H = Math.round(LEGEND_H * k);
         Bitmap bm = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888);
         Canvas c = new Canvas(bm);
         Paint bg = new Paint();
-        bg.setShader(new android.graphics.LinearGradient(0, 0, 0, H, new int[]{0x000e1018, 0xdb0e1018, 0xdb0e1018}, new float[]{0, 0.5f, 1}, Shader.TileMode.CLAMP));
+        bg.setShader(new android.graphics.LinearGradient(0, 0, 0, H, new int[]{0x000e1018, 0xff0e1018, 0xff0e1018}, new float[]{0, 0.3f, 1}, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, W, H, bg);
         TextKit.Batch b = new TextKit.Batch(W, H);
         Paint lr = TextKit.paint(ctx, 600, 11 * k, 0xffa6cfff, FEAT);
         Paint lw = TextKit.paint(ctx, 600, 11 * k, white(0.75f), FEAT);
-        float base = (6 + ASC * 11) * k;
+        float base = (LEGEND_H - COL_MY) * k;   // the last row's baseline
         b.text(lr, "Rain", VX_RAIN * k - TextKit.width(lr, "Rain", 0), base, 0);
         b.text(lw, "RH", VX_RH * k - TextKit.width(lw, "RH", 0), base, 0);
         b.text(lw, "UV", VX_UV * k - TextKit.width(lw, "UV", 0), base, 0);
@@ -920,21 +904,23 @@ final class Renderer {
         Canvas c = new Canvas(p);
         c.save();
         Path clip = new Path();
-        clip.addRoundRect(new RectF(g.colL, g.colT, g.colL + g.colW, g.colT + g.colH), 14 * k, 14 * k, Path.Direction.CW);
+        clip.addRoundRect(new RectF(0, 0, g.cardW, g.cardH), 26 * k, 26 * k, Path.Direction.CW);
         c.clipPath(clip);
-        float sc = Math.max(0, Math.min(o.column.getHeight() - g.colH, scrollDp * k));
-        c.drawBitmap(o.column, g.colL, g.colT - sc, null);
+        c.clipRect(g.colL, 0, g.cardW, g.cardH);
+        float sc = Math.max(0, Math.min(o.column.getHeight() - g.cardH, scrollDp * k));
+        c.drawBitmap(o.column, g.colL, -sc, null);
         Paint fade = new Paint();
-        fade.setShader(new android.graphics.LinearGradient(0, g.colT + g.colH - 22 * k, 0, g.colT + g.colH, 0x000e1018, 0x9e0e1018, Shader.TileMode.CLAMP));
-        c.drawRect(g.colL, g.colT + g.colH - 22 * k, g.colL + g.colW, g.colT + g.colH, fade);
-        if (o.colValues) c.drawBitmap(legend(ctx, g), g.colL, g.colT + g.colH - Math.round(22 * k), null);
+        fade.setShader(new android.graphics.LinearGradient(0, g.cardH - FADE_H * k, 0, g.cardH, 0x000e1018, 0x9e0e1018, Shader.TileMode.CLAMP));
+        c.drawRect(g.colL, g.cardH - FADE_H * k, g.cardW, g.cardH, fade);
+        if (o.colValues) c.drawBitmap(legend(ctx, g), g.colL, g.cardH - Math.round(LEGEND_H * k), null);
         // the alarm tab: bottom|center_horizontal in the column, like the widget's FrameLayout places it
         if (o.alarmTab != null)
-            c.drawBitmap(o.alarmTab, g.colL + (g.colW - o.alarmTab.getWidth()) / 2, g.colT + g.colH - o.alarmTab.getHeight(), null);
+            c.drawBitmap(o.alarmTab, g.colL + (g.colW - o.alarmTab.getWidth()) / 2 - 4.4f * k, g.cardH - o.alarmTab.getHeight(), null);
+        c.drawBitmap(colEdge(g), g.colL, 0, null);
         c.restore();
         TextKit.Batch b = textBatch(ctx, g.cardW, g.cardH, k);
         Paint pc = TextKit.paint(ctx, 200, 54 * k, Color.WHITE, FEAT);
-        b.text(pc, clockText, 13 * k, baseline(22, 54, 54) * k, -1.8f * k);
+        b.text(pc, clockText, 13 * k, baseline(CLOCK_TOP, 54, 54) * k, -1.8f * k);
         b.flush(c, textShadows(ctx, k, o.day));
         return p;
     }

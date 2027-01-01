@@ -29,7 +29,7 @@ Rain bars · tap for rain %, humidity, UV · next alarm · alarm in 8–12 h
 3. Settings → Apps → Living Sky → Permissions → Location → **Allow all the time**. Optional: turn on **Use precise location** so the header names the right town and neighbourhood (approximate location can be 2 km off).
 4. Optional: Settings → Apps → Living Sky → **Alarms & reminders** → Allow, so updates land on time.
 
-Tap the sky to refresh, the clock to open your alarms, the timeline to switch values.
+Tap the sky to refresh, the clock to open your alarms, the timeline to switch values, the place name to pick a city.
 
 ## Build
 

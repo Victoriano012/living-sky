@@ -27,6 +27,10 @@ automatically from OpenStreetMap.
 Optional:
 - `daylight`: colour hints for the day look (`palette`: `alpine`, `med` or `steel`; `hero`: the landmark's x range).
 - `view` and `landmarks`: notes for whoever draws the next version.
+- `scale` and `anchor`: resize both SVGs about a point that stays put, e.g. `"scale": 1.2, "anchor": [230, 139]`
+  (see [`malgrat.json`](../assets/skylines/malgrat.json)). Put the anchor on the ground or water line, at the x that
+  must not move (x = 0 when shrinking: the drawing ends at its left edge); the default is `[218, 134]`. The limits
+  below are for the resized drawing, and so are the `daylight` boxes.
 
 See [`barcelona.json`](../assets/skylines/barcelona.json) for a full example.
 
@@ -50,16 +54,19 @@ dusk fades it into a dark silhouette before the night skyline. See [`malgrat.jso
 
 ![Canvas](img/canvas.svg)
 
-- **Canvas:** `viewBox="0 0 379.4 192.4"`, the whole widget. The horizon is at **y = 134**.
-- **Landmark:** the tallest thing goes in **x 168–268**, between the text and the timeline.
-- **Left side (x < 168):** stays low, below y = 114. Small overlaps with the clock or temperature are fine.
-- **Right side (x > 270):** hidden behind the timeline.
-- **Below the horizon:** water or ground down to about y = 162. The daily forecast sits on top of it.
+- **Canvas:** `viewBox="0 0 379.4 192.4"`, the whole widget. The horizon is at **y = 134**. The widget shows the
+  drawing 8 dp higher than it is drawn; every number here is in the drawing.
+- **Landmark:** the tallest thing goes in **x 168–268**, between the clock and the timeline. The place name and the
+  condition are written at its top right (x 164–260): keep it below **y = 61**, or y = 76 where the name takes two
+  lines ("Portell, Sant Ramon").
+- **Left side (x < 164):** under the clock, below **y = 74**.
+- **Right side (x > 270):** not drawn. The timeline is its own panel there, from the card's top edge to its bottom.
+- **Below the horizon:** water or ground down to about y = 162. The daily forecast's dark bank covers it from about y = 148.
 - **Heights above the horizon, roughly:**
 
   | Kind | Height | Examples |
   |---|---|---|
-  | Giant | 85–100 | Ulm Minster, Sagrada Família |
+  | Giant | 85–100 (runs under the place name) | Ulm Minster, Sagrada Família |
   | Big-city landmark | 65–80 | Frauenkirche, Stuttgart TV tower |
   | Town landmark | 45–60 | Village church, Sa Palomera |
 

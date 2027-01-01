@@ -37,8 +37,8 @@ public class DesktopSky {
             SkyShader.Params p = Scene.sky(w, now, MockData.LAT, MockData.LON, true, Scene.MODE_AUTO, 1);
             System.out.println((night ? "night" : "day") + " el=" + p.el + " sun=" + p.sunX + "," + p.sunY + " night=" + p.night);
             sky(p, dir + "/sky_" + (night ? "night" : "day") + ".png", grain);
-            // band: 102 dp wide, 24 h at 22.3 dp/h, painted at 0.6 x and upscaled
-            double pxh = 178.4 / 8, CW = 102, CH = 24 * pxh;
+            // band: 109.4 dp wide, 24 h at 22.3 dp/h, painted at 0.6 x and upscaled
+            double pxh = 22.3, CW = 109.4, CH = 24 * pxh;
             int pw = (int) Math.round(CW * DPR * 0.6), ph = (int) Math.round(CH * DPR * 0.6);
             int[] lo = new BandShader(w, now, pxh, MockData.LAT, MockData.LON, 20261121).render(pw, ph, DPR * 0.6);
             int Wc = (int) Math.round(CW * DPR), Hc = (int) Math.round(CH * DPR);
@@ -50,7 +50,7 @@ public class DesktopSky {
             double now = MockData.now(false);
             SkyShader.Params p = Scene.sky(w, now, MockData.LAT, MockData.LON, true, Scene.MODE_AUTO, 1);
             sky(p, dir + "/sky_sunny.png", grain);
-            double pxh = 178.4 / 8, CW = 102, CH = 24 * pxh;
+            double pxh = 22.3, CW = 109.4, CH = 24 * pxh;
             int pw = (int) Math.round(CW * DPR * 0.6), ph = (int) Math.round(CH * DPR * 0.6);
             int[] lo = new BandShader(w, now, pxh, MockData.LAT, MockData.LON, 20261121).render(pw, ph, DPR * 0.6);
             save(Px.upscale(lo, pw, ph, (int) Math.round(CW * DPR), (int) Math.round(CH * DPR)), (int) Math.round(CW * DPR), (int) Math.round(CH * DPR), dir + "/band_sunny.png");

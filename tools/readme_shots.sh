@@ -23,7 +23,7 @@ import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.File;
 /** java Cut hosted.png card.png [column.png]: the card with transparent rounded corners (exact de-matting of the
- *  host's solid background), and optionally the column (+ its hairline ring) with transparent 14.6 dp corners. */
+ *  host's solid background), and optionally the timeline panel alone (the card from x = 270 dp). */
 public class Cut {
     public static void main(String[] a) throws Exception {
         BufferedImage im = ImageIO.read(new File(a[0]));
@@ -45,17 +45,9 @@ public class Cut {
         }
         ImageIO.write(out, "png", new File(a[1]));
         System.out.printf("card %dx%d at %d,%d (k %.3f)%n", cw, ch, x0, y0, k);
-        if (a.length > 2) { // column: 270..372 x 7..185.4 dp in the card, plus the 0.6 dp ring
-            double e = 0.6 * k;
-            double cx0 = 270 * k - e, cy0 = 7 * k - e, cx1 = 372 * k + e, cy1 = 185.4 * k + e, rr = 14.6 * k;
-            int ix0 = (int) Math.floor(cx0), iy0 = (int) Math.floor(cy0), ix1 = (int) Math.ceil(cx1), iy1 = (int) Math.ceil(cy1);
-            BufferedImage col = new BufferedImage(ix1 - ix0, iy1 - iy0, BufferedImage.TYPE_INT_ARGB);
-            for (int y = iy0; y < iy1; y++) for (int x = ix0; x < ix1; x++) {
-                double cov = cover2(x - cx0, y - cy0, cx1 - cx0, cy1 - cy0, rr);
-                int p = out.getRGB(x, y) & 0xffffff;
-                col.setRGB(x - ix0, y - iy0, cov <= 0 ? 0 : ((int) Math.round(cov * 255) << 24) | p);
-            }
-            ImageIO.write(col, "png", new File(a[2]));
+        if (a.length > 2) { // timeline panel: the card from x = 270 dp, full height
+            int px = (int) Math.round(270 * k);
+            ImageIO.write(out.getSubimage(px, 0, cw - px, ch), "png", new File(a[2]));
         }
     }
     static int um(int c, int b, double a) { return Math.max(0, Math.min(255, (int) Math.round((c - b * (1 - a)) / a))); }

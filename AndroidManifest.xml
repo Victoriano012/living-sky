@@ -36,7 +36,7 @@
         <!-- Alarms (quarter-hour re-render, midnight), tap-to-refresh, passive location changes -->
         <receiver android:name=".TickReceiver" android:exported="false" />
 
-        <!-- Boot, time / time-zone / locale changes, app update -->
+        <!-- Boot, time / time-zone / locale changes, app update, the launcher's city reset -->
         <receiver android:name=".SystemReceiver" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
@@ -46,6 +46,8 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <!-- the next alarm changed (set, snoozed, rang, dismissed): redraw the alarm pill in the column -->
                 <action android:name="android.app.action.NEXT_ALARM_CLOCK_CHANGED" />
+                <!-- from the launcher when the user leaves home: a picked city is temporary, back to the current location -->
+                <action android:name="dev.livingsky.RESET_CITY" />
             </intent-filter>
         </receiver>
 
@@ -70,5 +72,12 @@
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>
         </activity>
+
+        <!-- City dropdown, opened by a tap on the place name (no launcher icon; translucent: the launcher is only paused) -->
+        <activity android:name=".CityActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar"
+            android:taskAffinity=""
+            android:excludeFromRecents="true" />
     </application>
 </manifest>

@@ -159,7 +159,7 @@ public final class BandShader {
     }
 
     // ------------------------------------------------------------------ per-state band (live look)
-    // Every weather state reads at a glance at 102 x 22 dp per hour, calm, no icons or lines: clear blue, partly
+    // Every weather state reads at a glance at 109 x 24 dp per hour, calm, no icons or lines: clear blue, partly
     // cloudy puffs with blue gaps, flat grey overcast, milky fog, and (full-resolution overlay) thin cool streaks for
     // rain, white flakes for snow, pellets for hail; thunder bruised purple with flashes, hail green-grey. Precipitation
     // darkens the deck so the texture pops, and stays lighter / thinner than the blue bars drawn on top.

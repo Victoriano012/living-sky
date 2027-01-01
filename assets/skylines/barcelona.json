@@ -5,6 +5,8 @@
  "lat": 41.3874,
  "lon": 2.1686,
  "radius_km": 12,
+ "scale": 0.92,
+ "anchor": [0, 139],
  "label": "Barcelona",
  "view": "Barcelona seen from the sea, composed like a calm postcard. The Sagrada Família is the hero (94.9 dp at HERO_SCALE 1; sea-side view, Tower of Jesus Christ with its cross complete since 2026). Behind it the Collserola ridge with the Torre de Collserola and the Sagrat Cor on Tibidabo. Composed in depth: Montjuïc with its castle as a soft nearer hill on the left, the Mirador de Colom at its foot by the port, Casa Batlló (dragon roof, turret cross) among the Eixample roofs, and Torre Glòries at middle distance right of the Sagrada; the Eixample waterfront and a sea glint in front. Night: warm floodlight on the Sagrada, the Sagrat Cor and Colom, a dim glow on Batlló, a faint castle, sparse windows.",
  "landmarks": [

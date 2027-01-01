@@ -42,6 +42,7 @@ src/dev/livingsky/
   EnsembleClient   Open-Meteo ensemble (40 runs): the chance of rain or snow from +3 h
   NowClient        Germany: DWD radar and the nearest station, via Bright Sky
   Places           picks the nearest hand-drawn city, else the automatic skyline
+  CityActivity     the dropdown under the place name: the cities in Places.CITIES
   Scheduler        re-renders every quarter hour, fetches the forecast every 30 min
   DebugReceiver    adb commands, listed below
 autoskyline/       automatic skylines from OpenStreetMap
@@ -55,6 +56,7 @@ Notes:
   - Now: in Germany the DWD radar, checked against the nearest station; elsewhere the 15-min forecast.
   - Next 2 h: radar nowcast (Germany), then the 15-min forecast. From 3 h: the ensemble's chance (P).
   - Bars: 20 % faint, 50 % solid. Strip day: rain icon if any hour is solid, "chance" icon if 2+ hours are faint.
+- A picked city (pref `city`) is the whole widget: skyline, name, forecast and sun for its coordinates, without the phone's location. Hours and days are in the city's time zone; the clock stays on the phone's. Add a city to the dropdown in `Places.CITIES`. A pick is temporary: the launcher's `dev.livingsky.RESET_CITY` broadcast (on leaving home) returns to the current location.
 - The alarm pill shows only alarms from a clock app (Google Clock, or any app that handles "set an alarm"). Calendar and meeting apps can register reminders as alarms too; those are left out and logged (`adb logcat -s LivingSky`) as `not a clock app: hidden`.
 
 ## Debug
@@ -68,7 +70,7 @@ adb shell am broadcast -a dev.livingsky.DEBUG -n dev.livingsky/.DebugReceiver \
 
 | Extra | Values |
 |---|---|
-| `place` | `live`, `auto`, or a city id |
+| `place` | `live` (the current location, or the picked city), `auto`, or a city id |
 | `lat`, `lon`, `name` | The location for `place auto` |
 | `scenario` | `clear` `partly` `overcast` `fog` `drizzle` `rain` `heavy` `showers` `thunder` `hail` `sleet` `snow` `heavysnow` `wind`, or `none` |
 | `mode` | `auto`, `day` or `night` |

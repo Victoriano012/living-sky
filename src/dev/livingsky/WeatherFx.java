@@ -54,8 +54,8 @@ final class WeatherFx {
         this.seed = st.kind * 7919L + (long) Math.floor(now / 24) * 31L;
     }
 
-    // text blocks (dp): location line, clock, temperature + info, day strip
-    private static final float[][] TEXT = {{10, 8, 215, 24}, {10, 22, 160, 76}, {10, 78, 168, 113}, {10, 148, 262, 186}};
+    // text blocks (dp, in the scene: Renderer.RISE below their place on the card): clock, place + condition, day strip
+    private static final float[][] TEXT = {{10, 23, 165, 72}, {162, 26, 262, 74}, {10, 154, 262, 194}};
 
     private static boolean inText(float x, float y) {
         for (float[] r : TEXT) if (x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]) return true;
@@ -589,7 +589,7 @@ final class WeatherFx {
         int cr = night ? 168 : 226, cg = night ? 182 : 232, cb = night ? 212 : 244;
         for (int i = 0; i < n; i++) {
             float len = lmin + r.nextFloat() * (lmax - lmin);
-            float x = -20 + r.nextFloat() * 300, y = -20 + r.nextFloat() * 215;
+            float x = -20 + r.nextFloat() * 300, y = -20 + r.nextFloat() * 223;
             double al = amin + r.nextFloat() * (amax - amin);
             if (inText(x, y)) al *= 0.5;
             float x2 = x + sx * len, y2 = y + sy * len;
@@ -612,7 +612,7 @@ final class WeatherFx {
         double drift = st.windy ? 0.6 : 0.15;
         if (dots > 0) { // sleet: small icy dots
             for (int i = 0; i < dots; i++) {
-                float x = r.nextFloat() * 280, y = r.nextFloat() * 192;
+                float x = r.nextFloat() * 280, y = r.nextFloat() * 200;
                 float rad = (0.5f + r.nextFloat() * 0.45f) * k;
                 double a = (0.65 + r.nextFloat() * 0.3) * (inText(x, y) ? 0.6 : 1);
                 p.setColor(col);
@@ -623,7 +623,7 @@ final class WeatherFx {
         }
         int nFar = (int) (520 * amount), nMid = (int) (150 * amount), nNear = (int) (16 * amount);
         for (int i = 0; i < nFar; i++) {
-            float x = r.nextFloat() * 280, y = r.nextFloat() * 192;
+            float x = r.nextFloat() * 280, y = r.nextFloat() * 200;
             p.setColor(col);
             p.setAlpha((int) ((0.55 + r.nextFloat() * 0.35) * (inText(x, y) ? 0.6 : 1) * 255));
             c.drawCircle(x * k, y * k, (0.45f + r.nextFloat() * 0.35f) * k, p);
@@ -631,7 +631,7 @@ final class WeatherFx {
         Paint m = paint();
         m.setMaskFilter(new BlurMaskFilter(Math.max(0.5f, 0.35f * k), BlurMaskFilter.Blur.NORMAL));
         for (int i = 0; i < nMid; i++) {
-            float x = r.nextFloat() * 280, y = r.nextFloat() * 192;
+            float x = r.nextFloat() * 280, y = r.nextFloat() * 200;
             m.setColor(col);
             m.setAlpha((int) ((0.75 + r.nextFloat() * 0.25) * (inText(x, y) ? 0.6 : 1) * 255));
             float rad = (0.95f + r.nextFloat() * 0.75f) * k;
@@ -641,7 +641,7 @@ final class WeatherFx {
         if (big > 0) {
             Paint b = paint();
             for (int i = 0; i < nNear; i++) {
-                float x = r.nextFloat() * 280, y = r.nextFloat() * 192;
+                float x = r.nextFloat() * 280, y = r.nextFloat() * 200;
                 if (inText(x, y) && r.nextFloat() < 0.8f) continue; // keep the big soft ones off the text
                 float rad = (2.2f + r.nextFloat() * 1.8f) * k;
                 b.setMaskFilter(new BlurMaskFilter(rad * 0.7f, BlurMaskFilter.Blur.NORMAL));
@@ -664,7 +664,7 @@ final class WeatherFx {
         int col = night ? Color.rgb(222, 230, 236) : Color.rgb(250, 252, 252);
         int n = (int) (300 * Math.max(0.7, st.intensity));
         for (int i = 0; i < n; i++) {
-            float x = r.nextFloat() * 280, y = r.nextFloat() * 196;
+            float x = r.nextFloat() * 280, y = r.nextFloat() * 204;
             float rad = (0.8f + r.nextFloat() * 0.9f) * k;
             double al = (0.7 + r.nextFloat() * 0.3) * (inText(x, y) ? 0.55 : 1);
             float tl = 4 + r.nextFloat() * 4;

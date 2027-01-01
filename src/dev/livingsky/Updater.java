@@ -187,6 +187,7 @@ final class Updater {
                 in.mode = prefs.mode();
                 in.mock = prefs.mock();
                 String forced = prefs.place();
+                if (!in.mock && forced.isEmpty() && Places.byId(c, prefs.city()) != null) forced = prefs.city();   // the dropdown's pick
                 double lat, lon;
                 String place;
                 Wx wx = null;

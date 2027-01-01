@@ -21,6 +21,7 @@ final class Places {
     static final class Place {
         String id, name, label;
         double lat, lon, radiusKm;
+        double scale = 1, ax = 218, ay = 134;   // the drawing enlarged about its anchor (dp)
         dev.livingsky.render.DaylightGrade.Hints hints;
         @Override public String toString() { return id; }
     }
@@ -91,6 +92,9 @@ final class Places {
         return r;
     }
 
+    /** The cities offered by the dropdown (tap on the place name), in this order: hand-drawn ids; a missing one is skipped. */
+    static final String[] CITIES = {"cambridge", "malgrat", "alcaniz", "portell"};
+
     private static List<Place> cache;
 
     static synchronized List<Place> all(Context c) {
@@ -112,6 +116,9 @@ final class Places {
                     p.lat = o.getDouble("lat");
                     p.lon = o.getDouble("lon");
                     p.radiusKm = o.optDouble("radius_km", 10);
+                    p.scale = o.optDouble("scale", 1);
+                    org.json.JSONArray an = o.optJSONArray("anchor");
+                    if (an != null && an.length() == 2) { p.ax = an.optDouble(0); p.ay = an.optDouble(1); }
                     try { p.hints = hints(o); } catch (Exception ignored) { }
                     r.add(p);
                 } catch (Exception ignored) {
@@ -143,14 +150,22 @@ final class Places {
 
     static Skyline handDrawn(Context c, Place p, double dist) throws Exception {
         Skyline s = new Skyline();
-        s.day = read(c, "skylines/" + p.id + "_day.svg");
-        s.night = read(c, "skylines/" + p.id + "_night.svg");
+        s.day = scaled(read(c, "skylines/" + p.id + "_day.svg"), p);
+        s.night = scaled(read(c, "skylines/" + p.id + "_night.svg"), p);
         s.source = "place:" + p.id;
         s.place = p;
         s.distanceKm = dist;
         s.heroGlow = 1;
         s.hints = p.hints;
         return s;
+    }
+
+    /** The SVG with its content in one group, enlarged by the place's "scale" about its "anchor" (the point that stays put). */
+    static String scaled(String doc, Place p) {
+        int a = doc.indexOf('>', doc.indexOf("<svg")) + 1, b = doc.lastIndexOf("</svg>");
+        if (p.scale == 1 || a <= 0 || b < a) return doc;
+        return doc.substring(0, a) + "<g transform=\"translate(" + p.ax + " " + p.ay + ") scale(" + p.scale + ") translate(" + -p.ax + " " + -p.ay
+                + ")\">" + doc.substring(a, b) + "</g>" + doc.substring(b);
     }
 
     /** The selection rule. */

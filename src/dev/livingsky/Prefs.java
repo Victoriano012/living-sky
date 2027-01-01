@@ -9,8 +9,11 @@ final class Prefs {
 
     Prefs(Context c) { sp = c.getSharedPreferences("living_sky", Context.MODE_PRIVATE); }
 
+    /** The city picked in the dropdown (a hand-drawn place id), "" = current location. */
+    String city() { return sp.getString("city", ""); }
+
     // ---- overrides (debug screen)
-    /** "" = live location, "auto" = automatic skyline at autoLat/autoLon, or a hand-drawn place id. */
+    /** "" = live location or the pinned city, "auto" = automatic skyline at autoLat/autoLon, or a hand-drawn place id. */
     String place() { return sp.getString("place", ""); }
     double autoLat() { return Double.longBitsToDouble(sp.getLong("autoLat", Double.doubleToLongBits(48.3984))); }
     double autoLon() { return Double.longBitsToDouble(sp.getLong("autoLon", Double.doubleToLongBits(9.9916))); }

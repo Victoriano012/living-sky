@@ -37,6 +37,12 @@ final class WidgetUpdater {
         return PendingIntent.getActivity(c, 1, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    static PendingIntent cityIntent(Context c) {
+        Intent i = new Intent(c, CityActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        // mutable: the host fills in the tapped view's bounds, where the dropdown opens
+        return PendingIntent.getActivity(c, 6, i, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
     /** The alarm tab: the alarm's own "show" intent (opens it in Clock), else the same intent as the big clock. */
     static PendingIntent alarmIntent(Context c) {
         try {
@@ -59,11 +65,9 @@ final class WidgetUpdater {
         DisplayMetrics dm = c.getResources().getDisplayMetrics();
         int PX = TypedValue.COMPLEX_UNIT_PX;
         rv.setViewLayoutMargin(R.id.col, RemoteViews.MARGIN_LEFT, g.colL, PX);
-        rv.setViewLayoutMargin(R.id.col, RemoteViews.MARGIN_TOP, g.colT, PX);
         rv.setViewLayoutWidth(R.id.col, g.colW, PX);
-        rv.setViewLayoutHeight(R.id.col, g.colH, PX);
-        rv.setViewLayoutHeight(R.id.fade, Math.round(22 * k), PX);
-        rv.setViewLayoutHeight(R.id.col_legend, Math.round(22 * k), PX);
+        rv.setViewLayoutHeight(R.id.fade, Math.round(Renderer.FADE_H * k), PX);
+        rv.setViewLayoutHeight(R.id.col_legend, Math.round(Renderer.LEGEND_H * k), PX);
         if (o.colValues) {
             Bitmap lg = Renderer.legend(c, g);
             lg.setDensity(dm.densityDpi);
@@ -79,6 +83,9 @@ final class WidgetUpdater {
             rv.setOnClickPendingIntent(R.id.col_alarm, alarmIntent(c));
         }
         rv.setViewVisibility(R.id.col_alarm, o.alarmTab != null ? android.view.View.VISIBLE : android.view.View.GONE);
+        Bitmap edge = Renderer.colEdge(g);
+        edge.setDensity(dm.densityDpi);
+        rv.setImageViewBitmap(R.id.col_edge, edge);
         RemoteViews.RemoteCollectionItems.Builder items = new RemoteViews.RemoteCollectionItems.Builder()
                 .setHasStableIds(true).setViewTypeCount(1);
         int[] e = o.rowEdges;
@@ -148,10 +155,10 @@ final class WidgetUpdater {
         if (bitmapClock) {
             Clock.apply(c, rv, k, o.clockText);
             rv.setViewLayoutMargin(R.id.clock_tap, RemoteViews.MARGIN_LEFT, Math.round(13 * k), PX);
-            rv.setViewLayoutMargin(R.id.clock_tap, RemoteViews.MARGIN_TOP, Math.round(22 * k), PX);
+            rv.setViewLayoutMargin(R.id.clock_tap, RemoteViews.MARGIN_TOP, Math.round(Renderer.CLOCK_TOP * k), PX);
             rv.setOnClickPendingIntent(R.id.clock_tap, clockIntent(c));
         }
-        // TextClock fallback: pen origin at x 13 dp, baseline where Chromium puts it (top 22, 54 dp, line-height 1)
+        // TextClock fallback: pen origin at x 13 dp, baseline where Chromium puts it (top Renderer.CLOCK_TOP, 54 dp, line-height 1)
         Paint p = TextKit.paint(c, 200, 54 * k, 0xffffffff, Renderer.FEAT);
         Paint.FontMetricsInt fm = p.getFontMetricsInt();
         int pad = Math.round(16 * k);
@@ -166,6 +173,13 @@ final class WidgetUpdater {
             rv.setCharSequence(id, "setFormat12Hour", fmt);
         }
         rv.setOnClickPendingIntent(R.id.clock, clockIntent(c));
+
+        // the place name opens the city dropdown; the sky around it still refreshes
+        rv.setViewLayoutMargin(R.id.place_tap, RemoteViews.MARGIN_LEFT, g.place.left, PX);
+        rv.setViewLayoutMargin(R.id.place_tap, RemoteViews.MARGIN_TOP, g.place.top, PX);
+        rv.setViewLayoutWidth(R.id.place_tap, g.place.width(), PX);
+        rv.setViewLayoutHeight(R.id.place_tap, g.place.height(), PX);
+        rv.setOnClickPendingIntent(R.id.place_tap, cityIntent(c));
 
         columnInto(c, rv, o);
         if (scrollToNow) rv.setScrollPosition(R.id.list, 0); // periodic updates bring the column back to "now"

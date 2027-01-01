@@ -4,7 +4,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 
-/** Boot, time / time-zone / locale change, app update: reschedule and re-render. */
+/** Boot, time / time-zone / locale change, app update: reschedule and re-render. Also the next alarm and the city reset. */
 public class SystemReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
@@ -13,6 +13,14 @@ public class SystemReceiver extends BroadcastReceiver {
             android.util.Log.i(Locator.TAG, "NEXT_ALARM_CLOCK_CHANGED received");
             final PendingResult pr = goAsync();
             Updater.alarmChanged(c, pr::finish);
+            return;
+        }
+        if ("dev.livingsky.RESET_CITY".equals(i.getAction())) {   // a picked city lasts until the user leaves home
+            Prefs p = new Prefs(c);
+            if (p.city().isEmpty()) return;
+            p.edit().remove("city").commit();
+            final PendingResult pr = goAsync();
+            Updater.runAsync(c, "city reset", Updater.FETCH_FORCE, pr::finish);   // like a pick
             return;
         }
         Scheduler.ensure(c);

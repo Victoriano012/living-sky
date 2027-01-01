@@ -33,13 +33,13 @@ public final class SvgGen {
     /** The near bank: dark ground for the forecast rows, kept low in front of the hero landmark. */
     public static String ground(boolean night, Noise n) {
         StringBuilder d = new StringBuilder();
-        d.append("M-2,").append(f(H + 2)).append("L-2,").append(f(HY + 15));
+        d.append("M-2,").append(f(H + 20)).append("L-2,").append(f(HY + 15));   // past the card: it is shown higher
         for (int x = -2; x <= 382; x += 3) {
             double heroK = 1 - 0.85 * Noise.sm(154, 168, x) * (1 - Noise.sm(272, 282, x));
             double y = HY + 14 - heroK * (Math.max(0, n.fbm(x / 14.0, 7.7, 3)) * 11 + (n.fbm(x / 5.0, 2.2, 2) + 0.3) * 3);
             d.append('L').append(x).append(',').append(f(y));
         }
-        d.append("L382,").append(f(H + 2)).append('Z');
+        d.append("L382,").append(f(H + 20)).append('Z');
         String grad = night
                 ? lg("gNear", new String[][]{{"0", "#121218"}, {"0.25", "#0d0e13"}, {"1", "#09090d"}}, false)
                 : lg("gNear", new String[][]{{"0", "#25272f"}, {"0.25", "#1b1d24"}, {"1", "#121318"}}, false);
