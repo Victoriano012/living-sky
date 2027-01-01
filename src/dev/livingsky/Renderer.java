@@ -373,7 +373,7 @@ final class Renderer {
         TextKit.Batch b = textBatch(ctx, g.cardW, g.cardH, k);
 
         // --- place and condition right of the clock, right-aligned at x 260, from the top of the clock's digits down:
-        // the place (12 dp, 500) and under it the condition (400, 85 %);
+        // the place (12 dp, 500), under it the condition and the feels-like temperature (400, 85 %);
         // opacity .95. A "Sublocality, City" too wide for one line takes two.
         float size = 12, ls = 0.2f * k, pitch = 15, maxX = 260 * k;
         Paint pMain = TextKit.paint(ctx, 500, size * k, white(0.95f), FEAT);
@@ -411,6 +411,10 @@ final class Renderer {
         }
         g.place = new RectF(left - 4 * k, by - (pitch + CAP * size + 5) * k - (lines.length - 1) * pitch * k, maxX + 4 * k, by - (pitch - 5) * k);
         b.text(pDate, cond, maxX - TextKit.width(pDate, cond, ls), by, ls);
+        if (!in.noData) {   // and under it the feels-like temperature, in the condition's style
+            String feels = "Feels " + deg(tl.now.feels);
+            b.text(pDate, feels, maxX - TextKit.width(pDate, feels, ls), by + pitch * k, ls);
+        }
         b.flush(c, textShadows(ctx, k, in.day));
     }
 
