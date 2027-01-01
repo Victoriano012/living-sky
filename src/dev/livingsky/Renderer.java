@@ -376,8 +376,8 @@ final class Renderer {
         // the place (12 dp, 500), under it the condition and the feels-like temperature (400, 85 %);
         // opacity .95. A "Sublocality, City" too wide for one line takes two.
         float size = 12, ls = 0.2f * k, pitch = 15, maxX = 260 * k;
-        Paint pMain = TextKit.paint(ctx, 500, size * k, white(0.95f), FEAT);
-        Paint pDate = TextKit.paint(ctx, 400, size * k, white(0.95f * 0.85f), FEAT);
+        Paint pMain = TextKit.paint(ctx, 500, size * k, Color.WHITE, FEAT);
+        Paint pDate = TextKit.paint(ctx, 400, size * k, Color.WHITE, FEAT);
         float clockR = 13 * k + TextKit.width(TextKit.paint(ctx, 200, 54 * k, Color.WHITE, FEAT), "00:00", -1.8f * k);
         float maxW = maxX - clockR - 8 * k;
         String place = in.place == null ? "" : in.place;
@@ -449,7 +449,7 @@ final class Renderer {
             Paint pToday = new Paint(pD);
             if (oldMark) { pToday.setStyle(Paint.Style.FILL_AND_STROKE); pToday.setStrokeWidth(0.45f * k); pToday.setStrokeJoin(Paint.Join.ROUND); }
             Paint pH = TextKit.paint(ctx, 600, sHi * k, Color.WHITE, FEAT_STRIP);
-            Paint pLo = TextKit.paint(ctx, 400, sLo * k, white(0.62f), FEAT_STRIP);
+            Paint pLo = TextKit.paint(ctx, 400, sLo * k, Color.WHITE, FEAT_STRIP);
             float sls = -0.4f * k;
             List<Object[]> days = new ArrayList<>();
             float total = 0;
@@ -625,9 +625,9 @@ final class Renderer {
         boolean live = !in.mock && BandShader.REAL;
         TextKit.Batch b = new TextKit.Batch(Wc, Hc);
         if (live) b.halo(0.6f * k);
-        Paint pHour = TextKit.paint(ctx, 500, 11 * k, white(live ? 0.75f : 0.62f), FEAT);
-        Paint pTemp = TextKit.paint(ctx, 500, 11 * k, white(0.8f), FEAT);
-        Paint pDay = TextKit.paint(ctx, 600, 11 * k, white(0.85f), FEAT);
+        Paint pHour = TextKit.paint(ctx, 500, 11 * k, Color.WHITE, FEAT);
+        Paint pTemp = TextKit.paint(ctx, 500, 11 * k, Color.WHITE, FEAT);
+        Paint pDay = TextKit.paint(ctx, 600, 11 * k, Color.WHITE, FEAT);
         // Two-letter day names ("MO", "TU", ...) as wide as the "00".."23" hour numbers, so nothing overlaps the bars.
         // One size for all days: slightly condensed, shrunk until the widest label fits about 1.08x the width of "00".
         pDay.setTextScaleX(0.92f);
@@ -636,12 +636,10 @@ final class Renderer {
             for (String d : DAY2) maxW = Math.max(maxW, TextKit.width(pDay, d, 0));
             if (maxW > w00 * 1.08f) pDay.setTextSize(pDay.getTextSize() * w00 * 1.08f / maxW);
         }
-        // values mode (after a tap): rain probability (blue), RH, UV per hour, no % signs, zeros dimmed
+        // values mode (after a tap): rain probability (blue), RH, UV per hour, no % signs
         Paint pVR = TextKit.paint(ctx, 500, 11 * k, Color.argb(Math.round(0.95f * 255), 0xa6, 0xcf, 0xff), FEAT);
-        Paint pVRd = TextKit.paint(ctx, 500, 11 * k, Color.argb(Math.round(0.38f * 255), 0xa6, 0xcf, 0xff), FEAT);
-        Paint pVH = TextKit.paint(ctx, 500, 11 * k, white(0.8f), FEAT);
-        Paint pVU = TextKit.paint(ctx, 500, 11 * k, white(0.8f), FEAT);
-        Paint pVUd = TextKit.paint(ctx, 500, 11 * k, white(0.38f), FEAT);
+        Paint pVH = TextKit.paint(ctx, 500, 11 * k, Color.WHITE, FEAT);
+        Paint pVU = TextKit.paint(ctx, 500, 11 * k, Color.WHITE, FEAT);
         Calendar cal = Calendar.getInstance(in.tz, Locale.ENGLISH);
         cal.setTimeInMillis((long) (now * 3600000L));
         cal.set(Calendar.MINUTE, 0);
@@ -672,7 +670,7 @@ final class Renderer {
                     String t = deg(hs.temp);
                     b.text(pTemp, t, rx - TextKit.width(pTemp, t, 0), lb, 0);
                 }
-                if (values && hs != null) valuesRow(b, hs, lb, k, pVR, pVRd, pVH, pVU, pVUd);
+                if (values && hs != null) valuesRow(b, hs, lb, k, pVR, pVH, pVU);
             }
             cal.add(Calendar.HOUR_OF_DAY, 1);
         }
@@ -728,18 +726,17 @@ final class Renderer {
         return u < 6 ? 0xffffd54a : u < 8 ? 0xffff9b45 : u < 11 ? 0xffff6257 : 0xffc78bff; // WHO bands
     }
 
-    static void valuesRow(TextKit.Batch b, Timeline.Sample h, float lb, float k, Paint pr, Paint prDim, Paint ph, Paint pu, Paint puDim) {
-        int pop = WxClass.pct(h.P);   // the hour's highest slot P: always matches its bars (dimmed = no bar)
+    static void valuesRow(TextKit.Batch b, Timeline.Sample h, float lb, float k, Paint pr, Paint ph, Paint pu) {
+        int pop = WxClass.pct(h.P);   // the hour's highest slot P: always matches its bars
         String r = String.valueOf(pop);
-        Paint rp = h.P < WxClass.P_POSSIBLE ? prDim : pr;
-        b.text(rp, r, VX_RAIN * k - TextKit.width(rp, r, 0), lb, 0);
+        b.text(pr, r, VX_RAIN * k - TextKit.width(pr, r, 0), lb, 0);
         double rh = h.rh;
         String hs = rh < 0 ? "–" : String.valueOf(Math.round(rh));
         b.text(ph, hs, VX_RH * k - TextKit.width(ph, hs, 0), lb, 0);
         double uvv = h.uv;
         int uv = (int) Math.round(uvv);
         String us = String.valueOf(Math.max(0, uv));
-        Paint up = uv <= 0 ? puDim : pu;
+        Paint up = pu;
         int uc = uvColor(uvv);
         if (uc != 0) { up = new Paint(pu); up.setColor(uc); }
         b.text(up, us, VX_UV * k - TextKit.width(up, us, 0), lb, 0);
@@ -908,7 +905,7 @@ final class Renderer {
         c.drawRect(0, 0, W, H, bg);
         TextKit.Batch b = new TextKit.Batch(W, H);
         Paint lr = TextKit.paint(ctx, 600, 11 * k, 0xffa6cfff, FEAT);
-        Paint lw = TextKit.paint(ctx, 600, 11 * k, white(0.75f), FEAT);
+        Paint lw = TextKit.paint(ctx, 600, 11 * k, Color.WHITE, FEAT);
         float base = (LEGEND_H - COL_MY) * k;   // the last row's baseline
         b.text(lr, "Rain", VX_RAIN * k - TextKit.width(lr, "Rain", 0), base, 0);
         b.text(lw, "RH", VX_RH * k - TextKit.width(lw, "RH", 0), base, 0);
